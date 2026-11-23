@@ -6,6 +6,7 @@ import {
   MAX_REGULATORY_TILE_ZOOM,
   MAX_ZOOM_TILE_BUFFER,
   MAX_ZOOM_TILE_EXTENT,
+  MAX_ZOOM_TILE_TOLERANCE,
   OVERVIEW_TILE_EXTENT,
   OVERVIEW_TILE_TOLERANCE
 } from '@constants/regulatoryAreaTiles'
@@ -14,8 +15,8 @@ import { generateVectorTiles } from '../generateVectorTiles'
 
 const EARTH_CIRCUMFERENCE_METERS = 40_075_016.686
 
-/** MapLibre rasterizes in float32, so the screen can't render finer than ~7 cm, whatever the tiles hold. */
-const RENDERER_DISPLAY_PRECISION_METERS = 0.07
+/** Required precision of the zone borders at the max zoom, for field agents. */
+const MAX_ZOOM_PRECISION_METERS = 1
 
 type Point = { x: number; y: number }
 type Ring = Point[]
@@ -101,7 +102,7 @@ function generateAtZoom(
   const tiles = generateVectorTiles(
     collection,
     isMaxZoom
-      ? { buffer: MAX_ZOOM_TILE_BUFFER, extent, maxZoom: zoom, minZoom: zoom, tolerance: 0 }
+      ? { buffer: MAX_ZOOM_TILE_BUFFER, extent, maxZoom: zoom, minZoom: zoom, tolerance: MAX_ZOOM_TILE_TOLERANCE }
       : { detailZoom: MAX_REGULATORY_TILE_ZOOM, extent, maxZoom: zoom }
   )
 
@@ -181,7 +182,7 @@ describe('actual tile error vs source geometry', () => {
     }
   })
 
-  it('stays within the renderer precision floor at the max zoom', () => {
+  it('stays within the required precision at the max zoom', () => {
     const zoom = MAX_REGULATORY_TILE_ZOOM
     const actualUnits = measureMaxErrorUnits(collection, zoom)
     const actualMeters = actualUnits * metersPerUnit(zoom, MAX_ZOOM_TILE_EXTENT)
@@ -189,6 +190,6 @@ describe('actual tile error vs source geometry', () => {
     // eslint-disable-next-line no-console
     console.log(`[tiles] z${zoom}: actual ~${(actualMeters * 100).toFixed(2)} cm`)
 
-    expect(actualMeters).toBeLessThanOrEqual(RENDERER_DISPLAY_PRECISION_METERS)
+    expect(actualMeters).toBeLessThanOrEqual(MAX_ZOOM_PRECISION_METERS)
   })
 })

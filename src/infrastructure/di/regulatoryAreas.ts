@@ -11,11 +11,12 @@ import { createSqliteEnvRegulatoryAreaSummaryRepository } from '@infrastructure/
 import { createSqliteFishRegulatoryAreaSummaryRepository } from '@infrastructure/database/repositories/SqliteFishRegulatoryAreaSummaryRepository'
 import { createSqliteRegulatoryAreaGeometryRepository } from '@infrastructure/database/repositories/SqliteRegulatoryAreaGeometryRepository'
 import { createWFSFishRegulatoryAreaRepository } from '@infrastructure/geoplatform/WFSFishRegulatoryAreaRepository'
-import { createWFSEnvRegulatoryAreaRepository } from '@infrastructure/geoplatform/WFSEnvRegulatoryAreaRepository'
+//  import { createWFSEnvRegulatoryAreaRepository } from '@infrastructure/geoplatform/WFSEnvRegulatoryAreaRepository'
 import { createMmkvSyncStateRepository } from '@infrastructure/storage/MmkvSyncStateRepository'
 import { createFileSystemRegulatoryAreaTileRepository } from '@infrastructure/tiles/FileSystemRegulatoryAreaTileRepository'
 import { createSqliteEnvThemesRepository } from '@infrastructure/database/repositories/SqliteEnvThemesRepository'
 import type { GetThemesDependencies } from '@domain/useCases/regulatoryAreas/getThemes'
+import { createDataGouvEnvRegulatoryAreaRepository } from '@infrastructure/dataGouv/DataGouvEnvRegulatoryAreaRepository'
 
 export type RegulatoryAreasDependencies = SyncRegulatoryAreasDependencies &
   RegenerateRegulatoryAreaTilesDependencies &
@@ -32,7 +33,7 @@ async function buildDependencies(): Promise<RegulatoryAreasDependencies> {
   const envThemesRepository = createSqliteEnvThemesRepository(database)
 
   return {
-    envRegulatoryAreaRepository: createWFSEnvRegulatoryAreaRepository(),
+    envRegulatoryAreaRepository: createDataGouvEnvRegulatoryAreaRepository(),
     envRegulatoryAreaSummaryRepository: createSqliteEnvRegulatoryAreaSummaryRepository(database),
     envThemesRepository,
     fishRegulatoryAreaRepository: createWFSFishRegulatoryAreaRepository(),

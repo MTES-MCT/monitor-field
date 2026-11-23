@@ -2,10 +2,12 @@ import {
   MAX_REGULATORY_TILE_ZOOM,
   MAX_ZOOM_TILE_BUFFER,
   MAX_ZOOM_TILE_EXTENT,
+  MAX_ZOOM_TILE_TOLERANCE,
   MIN_REGULATORY_TILE_ZOOM,
   OVERVIEW_TILE_BUFFER,
   OVERVIEW_TILE_EXTENT,
   OVERVIEW_TILE_TOLERANCE,
+  TILE_REGION_ZOOM,
   buildTileGenerationFingerprint
 } from '@constants/regulatoryAreaTiles'
 import type { RegulatoryAreaDataset } from '@domain/entities/regulatoryAreas/RegulatoryAreaDataset'
@@ -14,6 +16,7 @@ import type { RegulatoryAreaTileRepository } from '@domain/repositories/Regulato
 import { storage } from '@storage'
 import { parseGeoJSONFeature } from '@utils/parseGeoJSONFeature'
 import { generateVectorTiles, type VectorTile } from '@utils/vectorTiles/generateVectorTiles'
+import { generateVectorTilesByRegion } from '@utils/vectorTiles/generateVectorTilesByRegion'
 import type { GeoJSONCollection, GeoJSONFeature } from '@/types/mapTypes'
 import {
   buildTileUrlTemplate,
@@ -93,28 +96,38 @@ function generateTiles(
 ): void {
   // `detailZoom` is pushed to the max zoom so geojson-vt doesn't force `tolerance = 0` on the
   // deepest overview level, which would then be written un-simplified.
+  const overview = {
+    buffer: OVERVIEW_TILE_BUFFER,
+    detailZoom: MAX_REGULATORY_TILE_ZOOM,
+    extent: OVERVIEW_TILE_EXTENT,
+    tolerance: OVERVIEW_TILE_TOLERANCE
+  }
+
+  // Low zooms: few tiles, heavily simplified, the whole dataset fits in memory.
   generateVectorTiles(
     collection,
-    {
-      buffer: OVERVIEW_TILE_BUFFER,
-      detailZoom: MAX_REGULATORY_TILE_ZOOM,
-      extent: OVERVIEW_TILE_EXTENT,
-      maxZoom: MAX_REGULATORY_TILE_ZOOM - 1,
-      minZoom: MIN_REGULATORY_TILE_ZOOM,
-      tolerance: OVERVIEW_TILE_TOLERANCE
-    },
+    { ...overview, maxZoom: TILE_REGION_ZOOM - 1, minZoom: MIN_REGULATORY_TILE_ZOOM },
     onTile,
     onTotal
   )
 
-  generateVectorTiles(
+  // Detailed zooms: one region at a time, the whole dataset doesn't fit in memory.
+  generateVectorTilesByRegion(
+    collection,
+    { ...overview, maxZoom: MAX_REGULATORY_TILE_ZOOM - 1, minZoom: TILE_REGION_ZOOM, regionZoom: TILE_REGION_ZOOM },
+    onTile,
+    onTotal
+  )
+
+  generateVectorTilesByRegion(
     collection,
     {
       buffer: MAX_ZOOM_TILE_BUFFER,
       extent: MAX_ZOOM_TILE_EXTENT,
       maxZoom: MAX_REGULATORY_TILE_ZOOM,
       minZoom: MAX_REGULATORY_TILE_ZOOM,
-      tolerance: 0
+      regionZoom: TILE_REGION_ZOOM,
+      tolerance: MAX_ZOOM_TILE_TOLERANCE
     },
     onTile,
     onTotal

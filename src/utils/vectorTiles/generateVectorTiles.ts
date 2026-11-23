@@ -34,6 +34,8 @@ export type GenerateVectorTilesOptions = {
   buffer?: number
   /** Feature property promoted to the MVT feature `id` (needed for tap detection). */
   promoteId?: string | null
+  /** Restricts the emitted tiles (e.g. to one region). Every populated tile is emitted when omitted. */
+  includeTile?: (z: number, x: number, y: number) => boolean
 }
 
 const DEFAULT_LAYER_NAME = 'regulatory-areas'
@@ -58,8 +60,11 @@ export function generateVectorTiles(
     extent = 4096,
     tolerance = 3,
     buffer = 64,
-    promoteId = 'id'
+    promoteId = 'id',
+    includeTile
   } = options
+
+  const isEmitted = (z: number, x: number, y: number) => z >= minZoom && (!includeTile || includeTile(z, x, y))
 
   // `indexMaxPoints: 0` forces the index to split every populated tile all the way down to
   // `maxZoom`, instead of stopping early when a tile is "simple enough". Without it, the tile
@@ -83,7 +88,7 @@ export function generateVectorTiles(
   if (onTotal) {
     let total = 0
     for (const { z, x, y } of index.tileCoords) {
-      if (z < minZoom) {
+      if (!isEmitted(z, x, y)) {
         continue
       }
       const tile = index.getTileRaw(z, x, y)
@@ -97,7 +102,7 @@ export function generateVectorTiles(
   const tiles: VectorTile[] = []
 
   for (const { z, x, y } of index.tileCoords) {
-    if (z < minZoom) {
+    if (!isEmitted(z, x, y)) {
       continue
     }
 
