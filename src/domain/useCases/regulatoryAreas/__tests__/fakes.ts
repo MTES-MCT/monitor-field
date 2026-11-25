@@ -92,6 +92,9 @@ export function createInMemorySyncStateRepository(seed: Partial<Record<Regulator
   const syncedAt = new Map<RegulatoryAreaDataset, Date>(Object.entries(seed) as [RegulatoryAreaDataset, Date][])
 
   const repository: SyncStateRepository = {
+    clearSyncedAt: (dataset: RegulatoryAreaDataset) => {
+      syncedAt.delete(dataset)
+    },
     lastSyncedAt: (dataset: RegulatoryAreaDataset) => syncedAt.get(dataset),
     markSyncedAt: (dataset: RegulatoryAreaDataset, date: Date) => {
       syncedAt.set(dataset, date)

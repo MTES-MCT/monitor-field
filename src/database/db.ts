@@ -11,6 +11,11 @@ async function createDatabase() {
   await db.execute('PRAGMA journal_mode = WAL')
   await db.execute('PRAGMA foreign_keys = ON')
   await db.execute('PRAGMA synchronous = NORMAL')
+  // op-sqlite bundles its own SQLite, which looks for a temp directory in /var/tmp, /usr/tmp, /tmp
+  // or $TMPDIR, none of which an Android app can write to on every version. SQLite then fails
+  // with "disk I/O error" as soon as it needs a temp file, e.g. a statement journal for a large
+  // row inside a transaction. Keeping temp data in memory removes the need for that directory.
+  await db.execute('PRAGMA temp_store = MEMORY')
   await migrateDatabase(db)
 
   return db

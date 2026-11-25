@@ -19,4 +19,15 @@ describe('parseWktToGeojson', () => {
 
     expect(parseWktToGeojson(input)).toBeUndefined()
   })
+
+  it('rounds coordinates to the requested number of decimals', () => {
+    const input =
+      'POLYGON((-3.123456789012345 48.987654321098765,-3.1 48.9,-3.2 48.8,-3.123456789012345 48.987654321098765))'
+
+    const feature = parseWktToGeojson(input, 8)
+
+    expect(JSON.stringify(feature?.geometry.coordinates)).toBe(
+      '[[[-3.12345679,48.98765432],[-3.1,48.9],[-3.2,48.8],[-3.12345679,48.98765432]]]'
+    )
+  })
 })

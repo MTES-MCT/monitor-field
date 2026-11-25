@@ -23,9 +23,12 @@ export type EnvRegulatoryAreaRow = {
   wkt: string
 }
 
+/** ~1 mm at the equator: far below what a map can show, but halves the size of the stored geometry. */
+const COORDINATE_DECIMALS = 8
+
 /** See the `@turf/bbox` note in `FishRegulatoryAreaDataResponse`. */
 export function toEnvRegulatoryArea(row: EnvRegulatoryAreaRow): EnvRegulatoryArea {
-  const feature = row.wkt ? parseWktToGeojson(row.wkt) : undefined
+  const feature = row.wkt ? parseWktToGeojson(row.wkt, COORDINATE_DECIMALS) : undefined
 
   return {
     additionalRefReg: row.additional_ref_reg,

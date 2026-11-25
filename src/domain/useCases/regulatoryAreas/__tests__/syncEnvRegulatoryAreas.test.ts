@@ -121,4 +121,23 @@ describe('syncEnvRegulatoryAreas', () => {
     expect(await syncEnvRegulatoryAreas(dependencies, ['MEMN'], true)).toBe(false)
     expect(local.storedIds).toEqual([1])
   })
+
+  it('keeps the stored areas but leaves the sync unrecorded when some inserts were lost', async () => {
+    const local = createInMemoryLocalEnvRepository()
+    // Simulates a device that silently drops the last insert.
+    const lossyRepository = {
+      ...local.repository,
+      replaceAll: async (areas: EnvRegulatoryArea[]) => local.repository.replaceAll(areas.slice(0, -1))
+    }
+    const { dependencies, syncState } = setup({
+      remote: createRemoteRepository([buildEnvArea(1), buildEnvArea(2), buildEnvArea(3)]),
+      syncState: createInMemorySyncStateRepository({ env: SIX_DAYS_AGO })
+    })
+
+    await expect(
+      syncEnvRegulatoryAreas({ ...dependencies, localEnvRegulatoryAreaRepository: lossyRepository }, ['MEMN'], true)
+    ).rejects.toThrow('Env sync incomplete: 2/3 areas stored')
+    expect(local.storedIds).toEqual([1, 2])
+    expect(syncState.syncedAt.get('env')).toBeUndefined()
+  })
 })

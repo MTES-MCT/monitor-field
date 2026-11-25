@@ -48,13 +48,46 @@ function parsePythonDict(str: string): Record<string, unknown> {
   )
 }
 
-// comment for test build on android 11
-/* const COORDINATE_DECIMALS = 8
-const EXCESS_DECIMALS_REGEX = new RegExp(`(-?\\d+\\.\\d{${COORDINATE_DECIMALS}})\\d+`, 'g')
+/** Small transactions: a failure only costs one chunk, which the retry pass then fills in. */
+const INSERT_CHUNK_SIZE = 100
 
-function roundGeometryPrecision(geometry: string): string {
-  return geometry.replace(EXCESS_DECIMALS_REGEX, '$1')
-} */
+/** Built just before each insert, so the whole dataset never exists twice in memory. */
+function toRow(area: EnvRegulatoryArea, palette: string[], totalsByGroup: Map<string, number>): Scalar[] {
+  const fillColor = stringToArrayItem(buildFeatureColorKey(area), palette) ?? palette[0]
+
+  return [
+    area.id,
+    area.url,
+    area.layerName,
+    area.facade,
+    area.refReg,
+    area.date,
+    area.dateFin,
+    area.type,
+    area.geometry ?? null,
+    area.resume,
+    area.plan,
+    area.polyName,
+    area.authorizationPeriods,
+    area.prohibitionPeriods,
+    area.additionalRefReg,
+    JSON.stringify(parsePythonDict(area.themes)),
+    area.location,
+    fillColor ?? null,
+    area.edition ?? null,
+    area.boundingBox?.minLon ?? null,
+    area.boundingBox?.minLat ?? null,
+    area.boundingBox?.maxLon ?? null,
+    area.boundingBox?.maxLat ?? null,
+    totalsByGroup.get(buildGroupKey(area)) ?? 0
+  ]
+}
+
+async function findStoredIds(db: DB): Promise<Set<number>> {
+  const result = await db.execute(`SELECT id FROM ${ENV_REGULATORY_AREAS_TABLE}`)
+
+  return new Set((result.rows ?? []).map(row => Number(row.id)))
+}
 
 export function createSqliteEnvRegulatoryAreaRepository(db: DB): LocalEnvRegulatoryAreaRepository {
   return {
@@ -72,52 +105,44 @@ export function createSqliteEnvRegulatoryAreaRepository(db: DB): LocalEnvRegulat
       const palette = monitorEnvConfig?.colors
       const totalsByGroup = countByGroup(areas)
 
-      const rows: Scalar[][] = areas.map(area => {
-        const fillColor = stringToArrayItem(buildFeatureColorKey(area), palette) ?? palette[0]
-
-        return [
-          area.id,
-          area.url,
-          area.layerName,
-          area.facade,
-          area.refReg,
-          area.date,
-          area.dateFin,
-          area.type,
-          area.geometry ?? null, // ? roundGeometryPrecision(area.geometry) : null,
-          area.resume,
-          area.plan,
-          area.polyName,
-          area.authorizationPeriods,
-          area.prohibitionPeriods,
-          area.additionalRefReg,
-          JSON.stringify(parsePythonDict(area.themes)),
-          area.location,
-          fillColor ?? null,
-          area.edition ?? null,
-          area.boundingBox?.minLon ?? null,
-          area.boundingBox?.minLat ?? null,
-          area.boundingBox?.maxLon ?? null,
-          area.boundingBox?.maxLat ?? null,
-          totalsByGroup.get(buildGroupKey(area)) ?? 0
-        ]
-      })
-
       try {
-        await db.transaction(async tx => {
-          await tx.execute(`DELETE FROM ${ENV_REGULATORY_AREAS_TABLE}`)
-
-          for (const row of rows) {
-            try {
-              await tx.execute(INSERT_AREA, row)
-            } catch (error) {
-              logSentryError(error, 'Failed to insert row during env sync with row with id: ' + row[0])
-            }
-          }
-        })
+        await db.execute(`DELETE FROM ${ENV_REGULATORY_AREAS_TABLE}`)
       } catch (error) {
-        logSentryError(error, 'Transaction failed during env sync')
+        logSentryError(error, 'Failed to clear env regulatory areas before sync')
         throw error
+      }
+
+      for (let start = 0; start < areas.length; start += INSERT_CHUNK_SIZE) {
+        const chunk = areas.slice(start, start + INSERT_CHUNK_SIZE)
+
+        try {
+          await db.transaction(async tx => {
+            for (const area of chunk) {
+              try {
+                await tx.execute(INSERT_AREA, toRow(area, palette, totalsByGroup))
+              } catch (error) {
+                logSentryError(error, `Failed to insert env regulatory area ${area.id} during sync`)
+              }
+            }
+          })
+        } catch (error) {
+          logSentryError(error, `Transaction failed during env sync for chunk starting at ${start}`)
+        }
+      }
+
+      // What failed cannot be tracked from the errors: when SQLite aborts a transaction (e.g. on a
+      // disk I/O error) it silently rolls back the rows already inserted, and op-sqlite does not
+      // surface the failed COMMIT to the caller. So ask the database what is actually there.
+      const storedIds = await findStoredIds(db)
+      const missingAreas = areas.filter(area => !storedIds.has(Number(area.id)))
+
+      // Second chance, one autocommitted insert at a time.
+      for (const area of missingAreas) {
+        try {
+          await db.execute(INSERT_AREA, toRow(area, palette, totalsByGroup))
+        } catch (error) {
+          logSentryError(error, `Retry failed for env regulatory area ${area.id} during sync`)
+        }
       }
     }
   }
