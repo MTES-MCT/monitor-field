@@ -46,12 +46,12 @@ import { Link, useRouter, useCurrentRouteInfo } from 'expo-router'
 import { UserFeedback } from '@features/UserFeedback'
 import { getRegulatoryAreasByIds } from '@features/RegulatoryAreas/useCases/getRegulatoryAreasByIds'
 import { useLocationStatus } from '@hooks/useLocationStatus'
+import { locateUser } from '@utils/userPosition'
 import { useRegulatoryAreaByIdLayer } from '@features/RegulatoryAreas/hooks/useRegulatoryAreaByIdLayer'
 import useMatomo from '@matomo/useMatomo'
 import { getAndroidId, getModel, getSystemName, getSystemVersion, getVersion } from 'react-native-device-info'
 import { useBackHandler } from '@hooks/useBackHandler'
 import { UserCoordinatesTooltip } from '@components/UserCoordinatesTooltip'
-import * as Location from 'expo-location'
 
 const ENV = process.env.EXPO_PUBLIC_SENTRY_ENV
 const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN
@@ -286,8 +286,7 @@ function App() {
     }
 
     try {
-      const position = (await Location.getLastKnownPositionAsync({})) ?? (await Location.getCurrentPositionAsync({}))
-      setUserCoordinates({ latitude: position.coords.latitude, longitude: position.coords.longitude })
+      setUserCoordinates(await locateUser())
     } catch (_) {
       ToastAndroid.show('Impossible de récupérer votre localisation', ToastAndroid.SHORT)
     }

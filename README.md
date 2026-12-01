@@ -15,6 +15,16 @@ npm install
 npm run start
 ```
 
+### Lancer l'application Android
+
+Avant de lancer l'app Android, récupérer les variables d'environnement de développement depuis EAS (écrit le fichier `.env.local`, ignoré par git) :
+
+```bash
+npx eas login
+npx eas env:pull --environment development
+npm run android
+```
+
 Commandes utiles:
 
 - `npm run lint`

@@ -3,12 +3,11 @@ import { useAppContext } from '@contexts/AppContext'
 import { useTheme } from '@hooks/use-theme'
 import { useGlobalStyle } from '@globalStyle'
 import { useLocationStatus } from '@hooks/useLocationStatus'
+import { locateUser } from '@utils/userPosition'
 import { Image } from 'expo-image'
-import * as Location from 'expo-location'
-import { useCallback, useEffect } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { useCallback, useEffect, useRef } from 'react'
+import { Pressable, StyleSheet, ToastAndroid, View } from 'react-native'
 import { logSentryError } from '@utils/sentryLogger'
-import isEqual from 'lodash/isEqual'
 
 type LocationButtonProps = {
   onLocate: (coordinates: { longitude: number; latitude: number }) => void
@@ -23,29 +22,19 @@ export function LocationButton({ onLocate }: LocationButtonProps) {
   const isButtonDisabled = !isLocationEnabled || !isLocationGranted
   const iconTintColor = isButtonDisabled ? theme.slateGray : theme.blueGray
 
+  const isLocatingRef = useRef(false)
+
   const getLocation = useCallback(async () => {
-    if (!isLocationEnabled) return
+    if (!isLocationEnabled || isLocatingRef.current) return
+    isLocatingRef.current = true
 
     try {
-      // Show the last known position first to hide the latency of getCurrentPositionAsync
-      const lastPosition = await Location.getLastKnownPositionAsync({})
-
-      if (lastPosition) {
-        onLocate({
-          latitude: lastPosition.coords.latitude,
-          longitude: lastPosition.coords.longitude
-        })
-      }
-
-      const currentPosition = await Location.getCurrentPositionAsync({})
-      if (!isEqual(currentPosition.coords, lastPosition?.coords)) {
-        onLocate({
-          latitude: currentPosition.coords.latitude,
-          longitude: currentPosition.coords.longitude
-        })
-      }
+      onLocate(await locateUser())
     } catch (error) {
+      ToastAndroid.show('Signal GPS indisponible', ToastAndroid.SHORT)
       logSentryError(error, 'Unable to retrieve current location')
+    } finally {
+      isLocatingRef.current = false
     }
   }, [isLocationEnabled, onLocate])
 
