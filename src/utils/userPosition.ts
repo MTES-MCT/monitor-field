@@ -14,25 +14,26 @@ const toCoordinates = (fix: GpsFix): UserCoordinates => ({
 
 export function locateUser(timeoutMs: number = FIX_TIMEOUT_MS): Promise<UserCoordinates> {
   return new Promise((resolve, reject) => {
-    let isSettled = false
-    const timer = setTimeout(() => settle(() => reject(new Error('No precise GPS fix available'))), timeoutMs)
+    let isLocated = false
+    const timer = setTimeout(() => {
+      stopListening()
+      reject(new Error('No precise GPS fix available'))
+    }, timeoutMs)
 
-    function settle(complete: () => void) {
-      if (isSettled) return
-      isSettled = true
+    function stopListening() {
       clearTimeout(timer)
       LocationManager.removeListener(onPosition)
-      complete()
     }
 
     function onPosition(fix: GpsFix) {
-      if (isUsableFix(fix)) settle(() => resolve(toCoordinates(fix)))
+      if (!isUsableFix(fix)) return
+      isLocated = true
+      stopListening()
+      resolve(toCoordinates(fix))
     }
 
-    // Settles at once with the cached MapLibre position if usable, otherwise on the next usable reading
+    // Called synchronously with MapLibre's cached position if it has one
     LocationManager.addListener(onPosition)
-    if (isSettled) return
-
-    ToastAndroid.show('Recherche du signal GPS…', ToastAndroid.SHORT)
+    if (!isLocated) ToastAndroid.show('Recherche du signal GPS…', ToastAndroid.SHORT)
   })
 }
