@@ -16,16 +16,16 @@ import {
   Layer,
   LayerAnnotation,
   Map as MapLibreMap,
+  TransformRequestManager,
   UserLocation,
   VectorSource,
   type LngLat,
   type MapRef,
   type PixelPoint,
   type PressEvent,
-  type PressEventWithFeatures,
-  type StyleSpecification
+  type PressEventWithFeatures
 } from '@maplibre/maplibre-react-native'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FilteredRegulatoryAreas } from '@features/RegulatoryAreas/FilteredRegulatoryAreas'
 import { RegulatoryAreaDetails } from '@features/RegulatoryAreas/RegulatoryAreaDetails'
 import {
@@ -44,6 +44,10 @@ import {
 } from '@constants/regulatoryAreaTiles'
 import { Link, useRouter, useCurrentRouteInfo } from 'expo-router'
 import { UserFeedback } from '@features/UserFeedback'
+import { Layers } from '@features/Layers'
+import { BASE_LAYER_ID, BASE_MAP_STORAGE_KEY, BaseMap, getBaseMapStyle, isBaseMapKey } from '@features/Layers/constants'
+import { useMMKVString } from 'react-native-mmkv'
+import { storage } from '@storage'
 import { getRegulatoryAreasByIds } from '@features/RegulatoryAreas/useCases/getRegulatoryAreasByIds'
 import { useLocationStatus } from '@hooks/useLocationStatus'
 import { locateUser } from '@utils/userPosition'
@@ -55,8 +59,6 @@ import { UserCoordinatesTooltip } from '@components/UserCoordinatesTooltip'
 
 const ENV = process.env.EXPO_PUBLIC_SENTRY_ENV
 const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN
-const MAPBOX_KEY = process.env.EXPO_PUBLIC_MAPBOX_KEY
-const BASE_LAYER_ID = 'cartoLight'
 const SORT_KEY: ['*', number, ['get', string]] = ['*', -1, ['get', 'area']]
 
 Sentry.init({
@@ -69,26 +71,15 @@ Sentry.init({
   sendDefaultPii: false
 })
 
-export const CENTERED_ON_FRANCE: LngLat = [2.99049, 46.82801]
+// SHOM tiles are only served to authorized referers: reuse the MonitorFish one
+TransformRequestManager.addHeader({
+  id: 'shom-referer',
+  match: /services\.data\.shom\.fr/,
+  name: 'Referer',
+  value: 'https://monitorfish.din.developpement-durable.gouv.fr/'
+})
 
-const baseMapStyle: StyleSpecification = {
-  layers: [
-    {
-      id: 'cartoLight',
-      source: 'cartoLight',
-      type: 'raster'
-    }
-  ],
-  sources: {
-    cartoLight: {
-      attribution: '&copy OpenStreetMap contributors &copy CARTO',
-      tileSize: 256,
-      tiles: [`https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png?key=${MAPBOX_KEY}`],
-      type: 'raster'
-    }
-  },
-  version: 8
-}
+export const CENTERED_ON_FRANCE: LngLat = [2.99049, 46.82801]
 
 const LOCATION_FOCUS_ZOOM = 9
 
@@ -121,6 +112,10 @@ function App() {
     setSearchBbox,
     setIsolatedRegulatoryAreaId
   } = useRegulatoryAreasContext()
+
+  const [storedBaseMap] = useMMKVString(BASE_MAP_STORAGE_KEY, storage)
+  const baseMap = isBaseMapKey(storedBaseMap) ? storedBaseMap : BaseMap.LIGHT
+  const mapStyle = useMemo(() => getBaseMapStyle(baseMap), [baseMap])
 
   const regulatoryAreaLayer = useRegulatoryAreasLayer()
   const regulatoryAreaByIdLayer = useRegulatoryAreaByIdLayer()
@@ -317,7 +312,7 @@ function App() {
   return (
     <MapLibreMap
       ref={mapRef}
-      mapStyle={baseMapStyle}
+      mapStyle={mapStyle}
       touchRotate={false}
       onRegionDidChange={onRegionDidChange}
       onPress={onMapPress}
@@ -427,6 +422,7 @@ function App() {
                 </Pressable>
               </Link>
 
+              <Layers />
               <UserFeedback />
             </View>
           </View>

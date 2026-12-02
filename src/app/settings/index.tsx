@@ -113,32 +113,30 @@ export default function Settings() {
         <CloseButton onClose={closeSettings} />
       </View>
       <ScrollView>
-        <View style={styles.section}>
-          <ThemedText type="small">Mise à jour des données</ThemedText>
-          <ThemedText type="default">Les données sont mises à jour automatiquement chaque semaine</ThemedText>
-          <Pressable
-            onPress={refreshDataFromSettings}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: isRefreshing }}
-            style={styles.refreshButton}
-            disabled={isRefreshing}
-          >
-            {isRefreshing ? (
-              <LoaderIcon />
-            ) : (
-              <Image
-                source={require('@assets/icons/recurring.svg')}
-                style={[globalStyle.iconNormal, styles.recurringIcon]}
-              />
-            )}
-            <ThemedText type="defaultSans">
-              {isRefreshing ? 'Mise à jour en cours...' : 'Mettre à jour maintenant'}
-            </ThemedText>
-          </Pressable>
-          <ThemedText themeColor="slateGray" type="small" style={styles.refreshDate}>
-            {formattedLastUpdateDate ? `Dernière mise à jour le ${formattedLastUpdateDate}` : 'Jamais mis à jour'}
+        <ThemedText type="small">Mise à jour des données</ThemedText>
+        <ThemedText type="default">Les données sont mises à jour automatiquement chaque semaine</ThemedText>
+        <Pressable
+          onPress={refreshDataFromSettings}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: isRefreshing }}
+          style={styles.refreshButton}
+          disabled={isRefreshing}
+        >
+          {isRefreshing ? (
+            <LoaderIcon />
+          ) : (
+            <Image
+              source={require('@assets/icons/recurring.svg')}
+              style={[globalStyle.iconNormal, styles.recurringIcon]}
+            />
+          )}
+          <ThemedText type="defaultSans">
+            {isRefreshing ? 'Mise à jour en cours...' : 'Mettre à jour maintenant'}
           </ThemedText>
-        </View>
+        </Pressable>
+        <ThemedText themeColor="slateGray" type="small" style={styles.refreshDate}>
+          {formattedLastUpdateDate ? `Dernière mise à jour le ${formattedLastUpdateDate}` : 'Jamais mis à jour'}
+        </ThemedText>
         <View style={globalStyle.separator} />
         <View style={styles.section}>
           <ThemedText type="small">Secteur de téléchargement des zones</ThemedText>
