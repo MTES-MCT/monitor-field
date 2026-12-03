@@ -138,33 +138,33 @@ export default function Settings() {
           <ThemedText themeColor="slateGray" type="small" style={styles.refreshDate}>
             {formattedLastUpdateDate ? `Dernière mise à jour le ${formattedLastUpdateDate}` : 'Jamais mis à jour'}
           </ThemedText>
+          <View style={globalStyle.separator} />
+          <View style={styles.section}>
+            <ThemedText type="small">Secteur de téléchargement des zones</ThemedText>
+            <ThemedText type="default">
+              Les réglementations ne pourront être chargées sur la carte que dans le(s) secteur(s) choisi
+            </ThemedText>
+            <Link href="/settings/sea-fronts" asChild>
+              <Pressable
+                accessibilityRole="link"
+                accessibilityState={{ disabled: false }}
+                style={styles.seaFrontsSelector}
+              >
+                <View style={{ flex: 1 }}>
+                  <ThemedText type="default">Façades</ThemedText>
+                  <ThemedText type="small" themeColor="slateGray" style={{ flexWrap: 'wrap' }}>
+                    {selectedSeaFronts}
+                  </ThemedText>
+                </View>
+                <Image
+                  source={require('@assets/icons/chevron.svg')}
+                  style={[styles.chevronIcon, globalStyle.iconSmall]}
+                />
+              </Pressable>
+            </Link>
+          </View>
+          <View style={globalStyle.separator} />
         </View>
-        <View style={globalStyle.separator} />
-        <View style={styles.section}>
-          <ThemedText type="small">Secteur de téléchargement des zones</ThemedText>
-          <ThemedText type="default">
-            Les réglementations ne pourront être chargées sur la carte que dans le(s) secteur(s) choisi
-          </ThemedText>
-          <Link href="/settings/sea-fronts" asChild>
-            <Pressable
-              accessibilityRole="link"
-              accessibilityState={{ disabled: false }}
-              style={styles.seaFrontsSelector}
-            >
-              <View style={{ flex: 1 }}>
-                <ThemedText type="default">Façades</ThemedText>
-                <ThemedText type="small" themeColor="slateGray" style={{ flexWrap: 'wrap' }}>
-                  {selectedSeaFronts}
-                </ThemedText>
-              </View>
-              <Image
-                source={require('@assets/icons/chevron.svg')}
-                style={[styles.chevronIcon, globalStyle.iconSmall]}
-              />
-            </Pressable>
-          </Link>
-        </View>
-        <View style={globalStyle.separator} />
         <View style={styles.section}>
           <ThemedText type="small">Retours de bugs et suggestions</ThemedText>
           <ThemedText type="default">
