@@ -60,6 +60,17 @@ export async function syncEnvRegulatoryAreas(
   await localEnvRegulatoryAreaRepository.replaceAll(areas)
   await localEnvThemesRepository.replaceAll(extractEnvThemesFromAreas(areas))
 
+  // Low-end devices can fail individual inserts (memory, disk) without failing the whole sync.
+  // Keep what was stored, but leave the sync unrecorded so the next launch tries again.
+  const expectedCount = new Set(areas.map(area => area.id)).size
+  const storedCount = await localEnvRegulatoryAreaRepository.countAll()
+
+  if (storedCount < expectedCount) {
+    syncStateRepository.clearSyncedAt('env')
+
+    throw new Error(`Env sync incomplete: ${storedCount}/${expectedCount} areas stored`)
+  }
+
   syncStateRepository.markSyncedAt('env', now())
 
   return true

@@ -26,9 +26,14 @@ type Token = '(' | ')' | ',' | string
 
 /*
  * Parse WKT and return a GeoJSON Feature.
+ *
+ * `decimals` rounds every coordinate while parsing: source data can carry 15+ decimals, which
+ * bloats the serialized geometry (and the memory it takes on low-end devices) for no visible gain.
  */
-export function parseWktToGeojson(input: string | undefined): GeoJSONFeature | undefined {
+export function parseWktToGeojson(input: string | undefined, decimals?: number): GeoJSONFeature | undefined {
   if (!input) return undefined
+
+  const factor: number | undefined = decimals === undefined ? undefined : 10 ** decimals
 
   const parts: string[] = input.split(';')
   const _: string = parts.pop() ?? ''
@@ -87,7 +92,7 @@ export function parseWktToGeojson(input: string | undefined): GeoJSONFeature | u
             if (j > start) {
               const num: number = Number(elem.slice(start, j))
               if (Number.isNaN(num)) return undefined
-              values.push(num)
+              values.push(factor === undefined ? num : Math.round(num * factor) / factor)
             }
             start = j + 1
           }

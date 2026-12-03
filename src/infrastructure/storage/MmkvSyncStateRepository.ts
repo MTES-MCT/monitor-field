@@ -14,6 +14,10 @@ const STORAGE_KEYS: Record<RegulatoryAreaDataset, string> = {
 
 export function createMmkvSyncStateRepository(): SyncStateRepository {
   return {
+    clearSyncedAt: (dataset: RegulatoryAreaDataset) => {
+      storage.remove(STORAGE_KEYS[dataset])
+    },
+
     lastSyncedAt: (dataset: RegulatoryAreaDataset) => {
       const stored = storage.getString(STORAGE_KEYS[dataset])
 

@@ -4,7 +4,7 @@ export const monitorEnvConfig: AppModeConfig = {
   colors: ['blueSapphire', 'skobeloff', 'basicGreen', 'opal', 'sage', 'lightGreen'],
   dataLayers: ['env_regulatory_areas'],
   features: {
-    hasRegulatoryAreasFilters: true
+    hasRegulatoryAreasFilters: false
   },
   mode: 'MONITORENV'
 }
