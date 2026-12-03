@@ -89,3 +89,46 @@ Il n'y a pas de secrets Sonar à configurer dans GitHub Actions pour ce mode.
 
 - Avant le premier build EAS, initialiser les credentials Android (keystore) via `eas credentials`.
 - Le package Android est actuellement `com.anonymous.monitorfield` (à remplacer avant publication officielle).
+
+
+## Schéma de l'application
+
+```mermaid
+flowchart LR
+  subgraph BUILD["Build et distribution"]
+    GHA["GitHub Actions"] --> EAS["EAS Build (Expo)"]
+    EAS -->|"AAB"| PLAY["Google Play Console<br/>dépôt manuel"]
+  end
+
+  subgraph PUBLIC["API publiques de l'État"]
+    DG["data.gouv.fr<br/>API tabulaire, sans clé"]
+    CG["cartes.gouv.fr<br/>WFS Géoplateforme, avec clé"]
+  end
+
+  subgraph PHONE["Téléphone Android : app React Native / Expo"]
+    SYNC["Synchronisation<br/>tous les 7 jours ou à la demande"]
+    DB[("SQLite<br/>zones env. et pêche")]
+    TILES["Tuiles vectorielles<br/>fichiers locaux"]
+    MAP["Carte MapLibre<br/>fonctionne hors ligne"]
+    SYNC -->|"stocke"| DB
+    DB -->|"génère"| TILES
+    TILES --> MAP
+    DB -->|"détails, recherche"| MAP
+  end
+
+  subgraph TIERS["Services tiers"]
+    SENTRY["Sentry<br/>erreurs"]
+    MATOMO["Matomo<br/>stats.beta.gouv.fr"]
+    GH["API GitHub<br/>retours utilisateurs"]
+    CARTO["CartoCDN<br/>fond de carte"]
+  end
+
+  PLAY -->|"installation via le Play Store"| PHONE
+  DG -->|"zones environnementales"| SYNC
+  CG -->|"zones de pêche"| SYNC
+  CG -.->|"zones env., à venir"| SYNC
+  CARTO -->|"fond de carte"| MAP
+  PHONE -->|"erreurs"| SENTRY
+  PHONE -->|"statistiques d'usage"| MATOMO
+  PHONE -->|"retours, email facultatif"| GH
+```
