@@ -20,12 +20,14 @@ import {
   UserLocation,
   VectorSource,
   type LngLat,
+  type LngLatBounds,
   type MapRef,
   type PixelPoint,
   type PressEvent,
   type PressEventWithFeatures
 } from '@maplibre/maplibre-react-native'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { BoundingBox } from '@/types/mapTypes'
 import { FilteredRegulatoryAreas } from '@features/RegulatoryAreas/FilteredRegulatoryAreas'
 import { RegulatoryAreaDetails } from '@features/RegulatoryAreas/RegulatoryAreaDetails'
 import {
@@ -83,6 +85,15 @@ export const CENTERED_ON_FRANCE: LngLat = [2.99049, 46.82801]
 
 const LOCATION_FOCUS_ZOOM = 9
 
+function toBoundingBox([lonA, latA, lonB, latB]: LngLatBounds): BoundingBox {
+  return {
+    maxLat: Math.max(latA, latB),
+    maxLon: Math.max(lonA, lonB),
+    minLat: Math.min(latA, latB),
+    minLon: Math.min(lonA, lonB)
+  }
+}
+
 function App() {
   const mapRef = useRef<MapRef>(null)
   const router = useRouter()
@@ -129,13 +140,7 @@ function App() {
     const zoom = await mapRef.current?.getZoom()
 
     if (!bounds) return undefined
-    const [lonA, latA, lonB, latB] = bounds
-    setSearchBbox({
-      maxLat: Math.max(latA, latB),
-      maxLon: Math.max(lonA, lonB),
-      minLat: Math.min(latA, latB),
-      minLon: Math.min(lonA, lonB)
-    })
+    setSearchBbox(toBoundingBox(bounds))
 
     if (zoom !== currentZoom) {
       setCurrentZoom(Math.round(zoom ?? 0))
@@ -268,6 +273,8 @@ function App() {
       easing: 'ease',
       zoom: previousZoomAndBbox?.zoom
     })
+    // At once, not when the camera ends its move, so the list is not refetched for the zoomed area
+    setSearchBbox(toBoundingBox(previousZoomAndBbox.bbox))
 
     setActiveModal(origin)
     setSelectedRegulatoryArea(undefined)

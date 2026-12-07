@@ -1,5 +1,5 @@
+import { ThemedText } from '@components/Elements/Text'
 import { CloseButton } from '@components/Buttons/CloseButton'
-import { HighlightedText } from '@components/Elements/HighlightedText'
 import { useTheme } from '@hooks/use-theme'
 import { View } from 'react-native'
 import { styles } from './style'
@@ -8,14 +8,12 @@ export function DetailsHeader({
   color,
   numberOfLines,
   onDismiss,
-  searchQuery,
   subtitle,
   title
 }: {
   color: string
   numberOfLines?: number
   onDismiss: () => void
-  searchQuery?: string
   subtitle: string
   title: string
 }) {
@@ -24,19 +22,14 @@ export function DetailsHeader({
   return (
     <View style={styles.titleWrapper}>
       <View style={{ flex: 1 }}>
-        <HighlightedText type="small" style={styles.titleText} searchQuery={searchQuery}>
+        <ThemedText type="small" style={styles.titleText}>
           {subtitle}
-        </HighlightedText>
+        </ThemedText>
         <View style={styles.title}>
           <View style={[styles.square, { backgroundColor: color, borderColor: theme.lightGray }]} />
-          <HighlightedText
-            type="default"
-            style={styles.titleText}
-            numberOfLines={numberOfLines}
-            searchQuery={searchQuery}
-          >
+          <ThemedText type="default" style={styles.titleText} numberOfLines={numberOfLines}>
             {title}
-          </HighlightedText>
+          </ThemedText>
         </View>
       </View>
       <CloseButton onClose={onDismiss} />

@@ -1,4 +1,3 @@
-import { HighlightedText } from '@components/Elements/HighlightedText'
 import { ThemedText } from '@components/Elements/Text'
 import { View } from 'react-native'
 import { styles } from './style'
@@ -11,8 +10,8 @@ import { memo, useMemo } from 'react'
 import { useGlobalStyle } from '@globalStyle'
 import { useOpenExternalLink, type TrackingEvent } from '@hooks/useOpenExternalLink'
 import { ContactFooter } from './ContactFooter'
+import { parseEnvThemes } from '@domain/entities/regulatoryAreas/envThemes'
 import { DetailsHeader } from './DetailsHeader'
-import { useRegulatoryAreasContext } from '@contexts/RegulatoryAreasContext'
 
 const CACEM_TEL_NUMBER = process.env.EXPO_PUBLIC_CACEM_NUMBER
 
@@ -33,15 +32,10 @@ function EnvRegulatoryAreaDetailsComponent({
 }) {
   const theme = useTheme()
   const globalStyle = useGlobalStyle()
-
-  const {
-    filters: { searchQueryEnv }
-  } = useRegulatoryAreasContext()
-
   const goToLegicem = useOpenExternalLink(LEGICEM_TRACKING_EVENT, 'EnvRegulatoryAreaDetails')
-  const parsedThemes = regulatoryArea.themes ? Object.entries(JSON.parse(regulatoryArea.themes)) : []
-  const themes = parsedThemes?.map(([theme, _]) => theme).join(', ') ?? ''
-  const subThemes = parsedThemes?.map(([_, subTheme]) => subTheme).join(', ') ?? ''
+  const parsedThemes = parseEnvThemes(regulatoryArea.themes)
+  const themes = Object.keys(parsedThemes).join(', ')
+  const subThemes = Object.values(parsedThemes).flat().join(', ')
 
   const groupTitle = useMemo(() => {
     if (!regulatoryArea || !regulatoryArea.layerName) {
@@ -61,7 +55,6 @@ function EnvRegulatoryAreaDetailsComponent({
         color={color}
         numberOfLines={!regulatoryArea.polyName ? 1 : undefined}
         onDismiss={onDismiss}
-        searchQuery={searchQueryEnv}
         subtitle={groupTitle}
         title={getRegulatoryAreaLabel(regulatoryArea, 'MONITORENV')}
       />
@@ -75,23 +68,23 @@ function EnvRegulatoryAreaDetailsComponent({
         <ThemedText type="small" style={styles.labelStyle}>
           Résumé
         </ThemedText>
-        <HighlightedText type="default" style={styles.horizontalPadding} searchQuery={searchQueryEnv}>
+        <ThemedText type="default" style={styles.horizontalPadding}>
           {regulatoryArea.resume}
-        </HighlightedText>
+        </ThemedText>
         <ThemedText type="small" style={styles.labelStyle}>
           Ensemble reg.
         </ThemedText>
-        <HighlightedText type="default" style={styles.horizontalPadding} searchQuery={searchQueryEnv}>
+        <ThemedText type="default" style={styles.horizontalPadding}>
           {regulatoryArea.type}
-        </HighlightedText>
+        </ThemedText>
         {themes && (
           <>
             <ThemedText type="small" style={styles.labelStyle}>
               Thématiques
             </ThemedText>
-            <HighlightedText type="default" style={styles.horizontalPadding} searchQuery={searchQueryEnv}>
+            <ThemedText type="default" style={styles.horizontalPadding}>
               {themes}
-            </HighlightedText>
+            </ThemedText>
           </>
         )}
         {subThemes && (
@@ -99,9 +92,9 @@ function EnvRegulatoryAreaDetailsComponent({
             <ThemedText type="small" style={styles.labelStyle}>
               Sous-thématiques
             </ThemedText>
-            <HighlightedText type="default" style={styles.horizontalPadding} searchQuery={searchQueryEnv}>
+            <ThemedText type="default" style={styles.horizontalPadding}>
               {subThemes}
-            </HighlightedText>
+            </ThemedText>
           </>
         )}
         {regulatoryArea.authorizationPeriods && (
@@ -113,9 +106,9 @@ function EnvRegulatoryAreaDetailsComponent({
                 Période d&apos;autorisation
               </ThemedText>
             </View>
-            <HighlightedText type="default" style={styles.horizontalPadding} searchQuery={searchQueryEnv}>
+            <ThemedText type="default" style={styles.horizontalPadding}>
               {regulatoryArea.authorizationPeriods}
-            </HighlightedText>
+            </ThemedText>
           </>
         )}
 
@@ -128,9 +121,9 @@ function EnvRegulatoryAreaDetailsComponent({
                 Période d&apos;interdiction
               </ThemedText>
             </View>
-            <HighlightedText type="default" style={styles.horizontalPadding} searchQuery={searchQueryEnv}>
+            <ThemedText type="default" style={styles.horizontalPadding}>
               {regulatoryArea.prohibitionPeriods}
-            </HighlightedText>
+            </ThemedText>
           </>
         )}
         <View style={globalStyle.separator} />
@@ -138,17 +131,12 @@ function EnvRegulatoryAreaDetailsComponent({
           <ThemedText type="small" style={{ ...styles.labelStyle, marginTop: Spacing.two }}>
             Résumé réglementaire sur Légicem
           </ThemedText>
-          <HighlightedText type="default" style={styles.horizontalPadding} searchQuery={searchQueryEnv}>
+          <ThemedText type="default" style={styles.horizontalPadding}>
             {regulatoryArea.refReg}
-          </HighlightedText>
-          <HighlightedText
-            type="link"
-            style={styles.horizontalPadding}
-            onPress={() => goToLegicem(regulatoryArea.url)}
-            searchQuery={searchQueryEnv}
-          >
+          </ThemedText>
+          <ThemedText type="link" style={styles.horizontalPadding} onPress={() => goToLegicem(regulatoryArea.url)}>
             {regulatoryArea.url}
-          </HighlightedText>
+          </ThemedText>
         </View>
         <ContactFooter phoneNumber={CACEM_TEL_NUMBER} serviceName="CACEM" />
       </View>

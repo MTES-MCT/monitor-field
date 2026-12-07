@@ -1,5 +1,4 @@
 import { MarkdownText } from '@components/Elements/MarkdownText'
-import { HighlightedText } from '@components/Elements/HighlightedText'
 import { ThemedText } from '@components/Elements/Text'
 import type {
   Gear,
@@ -19,7 +18,6 @@ import {
 import { formatCodeAndName, getMeshLabel } from '../../utils/fishRegulation/regulationLabels'
 import { styles } from '../style'
 import { type RegulationStatus, SectionTitle } from './SectionTitle'
-import { useFishSearchQuery } from './useFishSearchQuery'
 
 export function RegulatedGears({
   regulatedGears,
@@ -59,30 +57,20 @@ export function RegulatedGears({
 }
 
 function GearGroupRow({ info, label }: { info: string; label: string }) {
-  const searchQuery = useFishSearchQuery()
-
   return (
     <View style={styles.horizontalPadding}>
-      <HighlightedText type="default" searchQuery={searchQuery}>
-        {label}
-      </HighlightedText>
-      <HighlightedText type="small" themeColor="slateGray" searchQuery={searchQuery}>
+      <ThemedText type="default">{label}</ThemedText>
+      <ThemedText type="small" themeColor="slateGray">
         {info}
-      </HighlightedText>
+      </ThemedText>
     </View>
   )
 }
 
 function GearCategoryBlock({ row: { category, gears, name } }: { row: GearCategoryRow }) {
-  const searchQuery = useFishSearchQuery()
-
   return (
     <View style={styles.horizontalPadding}>
-      {name !== UNCATEGORIZED && (
-        <HighlightedText type="defaultBold" searchQuery={searchQuery}>
-          {name}
-        </HighlightedText>
-      )}
+      {name !== UNCATEGORIZED && <ThemedText type="defaultBold">{name}</ThemedText>}
       {category ? (
         <GearFields label={CATEGORY_LABEL[name]} gearOrCategory={category} />
       ) : (
@@ -99,24 +87,17 @@ function GearCategoryBlock({ row: { category, gears, name } }: { row: GearCatego
 }
 
 function GearFields({ gearOrCategory, label }: { gearOrCategory: Gear | GearCategory; label: string | undefined }) {
-  const searchQuery = useFishSearchQuery()
   const meshLabel = getMeshLabel(gearOrCategory)
 
   return (
     <>
-      {!!label && (
-        <HighlightedText type="default" searchQuery={searchQuery}>
-          {label}
-        </HighlightedText>
-      )}
+      {!!label && <ThemedText type="default">{label}</ThemedText>}
       {!!meshLabel && (
-        <HighlightedText type="default" style={styles.indented} searchQuery={searchQuery}>
+        <ThemedText type="default" style={styles.indented}>
           {meshLabel}
-        </HighlightedText>
+        </ThemedText>
       )}
-      {!!gearOrCategory.remarks && (
-        <MarkdownText style={styles.indented} value={gearOrCategory.remarks} searchQuery={searchQuery} />
-      )}
+      {!!gearOrCategory.remarks && <MarkdownText style={styles.indented} value={gearOrCategory.remarks} />}
     </>
   )
 }
