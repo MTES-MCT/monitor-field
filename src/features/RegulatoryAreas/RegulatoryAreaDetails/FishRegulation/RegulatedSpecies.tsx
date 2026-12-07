@@ -1,10 +1,11 @@
-import { ThemedText } from '@components/Elements/Text'
 import { MarkdownText } from '@components/Elements/MarkdownText'
+import { HighlightedText } from '@components/Elements/HighlightedText'
 import type { RegulatedSpecies as RegulatedSpeciesType } from '@domain/entities/regulatoryAreas/FishRegulation'
 import { View } from 'react-native'
 import { formatCodeAndName } from '../../utils/fishRegulation/regulationLabels'
 import { styles } from '../style'
 import { type RegulationStatus, SectionTitle } from './SectionTitle'
+import { useMatchedTerms } from '../useMatchedTerms'
 
 export function RegulatedSpecies({
   regulatedSpecies,
@@ -13,6 +14,7 @@ export function RegulatedSpecies({
   regulatedSpecies: RegulatedSpeciesType
   status: RegulationStatus
 }) {
+  const matchedTerms = useMatchedTerms()
   const { allSpecies, species, speciesGroups } = regulatedSpecies
 
   return (
@@ -21,21 +23,28 @@ export function RegulatedSpecies({
         {`Espèces ${status === 'authorized' ? 'réglementées' : 'interdites'}`}
       </SectionTitle>
       {allSpecies ? (
-        <ThemedText type="default" style={styles.horizontalPadding}>
+        <HighlightedText type="default" style={styles.horizontalPadding} matchedTerms={matchedTerms}>
           Toutes les espèces
-        </ThemedText>
+        </HighlightedText>
       ) : (
         <View style={styles.regulationList}>
           {species.map(({ code, name, remarks }, index) => (
             <View key={`${index}-${code}`} style={styles.horizontalPadding}>
-              <ThemedText type="default">{formatCodeAndName(code, name)}</ThemedText>
-              {!!remarks && <MarkdownText style={styles.indented} value={remarks} />}
+              <HighlightedText type="default" matchedTerms={matchedTerms}>
+                {formatCodeAndName(code, name)}
+              </HighlightedText>
+              {!!remarks && <MarkdownText style={styles.indented} value={remarks} matchedTerms={matchedTerms} />}
             </View>
           ))}
           {speciesGroups.map((group, index) => (
-            <ThemedText key={`${index}-${group}`} type="default" style={styles.horizontalPadding}>
+            <HighlightedText
+              key={`${index}-${group}`}
+              type="default"
+              style={styles.horizontalPadding}
+              matchedTerms={matchedTerms}
+            >
               {group}
-            </ThemedText>
+            </HighlightedText>
           ))}
         </View>
       )}
