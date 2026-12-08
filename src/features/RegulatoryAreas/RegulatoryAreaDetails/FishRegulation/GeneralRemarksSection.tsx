@@ -1,10 +1,10 @@
 import { MarkdownText } from '@components/Elements/MarkdownText'
 import { styles } from '../style'
 import { Section } from './Section'
-import { useFishSearchQuery } from './useFishSearchQuery'
+import { useMatchedTerms } from '../useMatchedTerms'
 
 export function GeneralRemarksSection({ generalRemarks }: { generalRemarks: string | undefined }) {
-  const searchQuery = useFishSearchQuery()
+  const matchedTerms = useMatchedTerms()
 
   if (!generalRemarks) {
     return null
@@ -12,7 +12,7 @@ export function GeneralRemarksSection({ generalRemarks }: { generalRemarks: stri
 
   return (
     <Section>
-      <MarkdownText style={styles.horizontalPadding} value={generalRemarks} searchQuery={searchQuery} />
+      <MarkdownText style={styles.horizontalPadding} value={generalRemarks} matchedTerms={matchedTerms} />
     </Section>
   )
 }

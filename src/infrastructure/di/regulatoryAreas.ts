@@ -17,6 +17,7 @@ import { createFileSystemRegulatoryAreaTileRepository } from '@infrastructure/ti
 import { createSqliteEnvThemesRepository } from '@infrastructure/database/repositories/SqliteEnvThemesRepository'
 import type { GetThemesDependencies } from '@domain/useCases/regulatoryAreas/getThemes'
 import { createDataGouvEnvRegulatoryAreaRepository } from '@infrastructure/dataGouv/DataGouvEnvRegulatoryAreaRepository'
+import { createMiniSearchRegulatoryAreaSearchIndex } from '@infrastructure/search/MiniSearchRegulatoryAreaSearchIndex'
 
 export type RegulatoryAreasDependencies = SyncRegulatoryAreasDependencies &
   RegenerateRegulatoryAreaTilesDependencies &
@@ -31,18 +32,24 @@ let regulatoryAreaTileRepository: RegulatoryAreaTileRepository | null = null
 async function buildDependencies(): Promise<RegulatoryAreasDependencies> {
   const database = await getDatabase()
   const envThemesRepository = createSqliteEnvThemesRepository(database)
+  const envRegulatoryAreaSummaryRepository = createSqliteEnvRegulatoryAreaSummaryRepository(database)
+  const fishRegulatoryAreaSummaryRepository = createSqliteFishRegulatoryAreaSummaryRepository(database)
 
   return {
     envRegulatoryAreaRepository: createDataGouvEnvRegulatoryAreaRepository(),
-    envRegulatoryAreaSummaryRepository: createSqliteEnvRegulatoryAreaSummaryRepository(database),
+    envRegulatoryAreaSummaryRepository,
     envThemesRepository,
     fishRegulatoryAreaRepository: createWFSFishRegulatoryAreaRepository(),
-    fishRegulatoryAreaSummaryRepository: createSqliteFishRegulatoryAreaSummaryRepository(database),
+    fishRegulatoryAreaSummaryRepository,
     localEnvRegulatoryAreaRepository: createSqliteEnvRegulatoryAreaRepository(database),
     localEnvThemesRepository: envThemesRepository,
     localFishRegulatoryAreaRepository: createSqliteFishRegulatoryAreaRepository(database),
     now: () => new Date(),
     regulatoryAreaGeometryRepository: createSqliteRegulatoryAreaGeometryRepository(database),
+    regulatoryAreaSearchIndex: createMiniSearchRegulatoryAreaSearchIndex({
+      envRegulatoryAreaSummaryRepository,
+      fishRegulatoryAreaSummaryRepository
+    }),
     regulatoryAreaTileRepository: getRegulatoryAreaTileRepository(),
     syncStateRepository: createMmkvSyncStateRepository()
   }

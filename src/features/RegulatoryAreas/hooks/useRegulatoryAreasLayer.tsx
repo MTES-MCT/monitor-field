@@ -5,7 +5,8 @@ import { appModeConfigs, type AppMode } from '@config/appModes'
 import { Colors } from '@constants/theme'
 import { useAppContext } from '@contexts/AppContext'
 import { useRegulatoryAreasContext } from '@contexts/RegulatoryAreasContext'
-import { hasActiveRegulatoryAreaFilters } from '@domain/entities/regulatoryAreas/RegulatoryAreaFilters'
+import { getSearchQuery, hasActiveRegulatoryAreaFilters } from '@domain/entities/regulatoryAreas/RegulatoryAreaFilters'
+import { toRegulatoryAreaDataset } from '../utils/toRegulatoryAreaDataset'
 import { getMatchingRegulatoryAreaIds } from '../useCases/getMatchingRegulatoryAreaIds'
 import { getRegulatoryAreasInBoundingBox } from '../useCases/getRegulatoryAreasInBoundingBox'
 import { getRegulatoryAreaTilesUrlTemplate } from '../useCases/getRegulatoryAreaTilesUrlTemplate'
@@ -95,7 +96,8 @@ export function useRegulatoryAreasLayer(): RegulatoryAreasLayerProps {
       return
     }
 
-    if (activeModal === 'CLICKED_FEATURES_LIST_MODAL') {
+    // Zooming on the opened area must not replace the results: « back » returns to the list as it was
+    if (activeModal === 'CLICKED_FEATURES_LIST_MODAL' || activeModal === 'REGULATORY_AREA_DETAILS_MODAL') {
       return
     }
 
@@ -127,7 +129,7 @@ export function useRegulatoryAreasLayer(): RegulatoryAreasLayerProps {
       if (requestIdRef.current === requestId) {
         setRegulatoryAreas(result)
 
-        const searchQuery = (config.mode === 'MONITORENV' ? filters.searchQueryEnv : filters.searchQueryFish)?.trim()
+        const searchQuery = getSearchQuery(filters, toRegulatoryAreaDataset(config.mode))
 
         if (!searchQuery) {
           // Recherche vidée : on pourra re-tracker la même requête plus tard

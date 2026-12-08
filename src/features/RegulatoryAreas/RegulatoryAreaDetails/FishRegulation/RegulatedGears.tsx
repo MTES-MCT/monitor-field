@@ -19,7 +19,7 @@ import {
 import { formatCodeAndName, getMeshLabel } from '../../utils/fishRegulation/regulationLabels'
 import { styles } from '../style'
 import { type RegulationStatus, SectionTitle } from './SectionTitle'
-import { useFishSearchQuery } from './useFishSearchQuery'
+import { useMatchedTerms } from '../useMatchedTerms'
 
 export function RegulatedGears({
   regulatedGears,
@@ -59,14 +59,14 @@ export function RegulatedGears({
 }
 
 function GearGroupRow({ info, label }: { info: string; label: string }) {
-  const searchQuery = useFishSearchQuery()
+  const matchedTerms = useMatchedTerms()
 
   return (
     <View style={styles.horizontalPadding}>
-      <HighlightedText type="default" searchQuery={searchQuery}>
+      <HighlightedText type="default" matchedTerms={matchedTerms}>
         {label}
       </HighlightedText>
-      <HighlightedText type="small" themeColor="slateGray" searchQuery={searchQuery}>
+      <HighlightedText type="small" themeColor="slateGray" matchedTerms={matchedTerms}>
         {info}
       </HighlightedText>
     </View>
@@ -74,12 +74,12 @@ function GearGroupRow({ info, label }: { info: string; label: string }) {
 }
 
 function GearCategoryBlock({ row: { category, gears, name } }: { row: GearCategoryRow }) {
-  const searchQuery = useFishSearchQuery()
+  const matchedTerms = useMatchedTerms()
 
   return (
     <View style={styles.horizontalPadding}>
       {name !== UNCATEGORIZED && (
-        <HighlightedText type="defaultBold" searchQuery={searchQuery}>
+        <HighlightedText type="defaultBold" matchedTerms={matchedTerms}>
           {name}
         </HighlightedText>
       )}
@@ -99,23 +99,23 @@ function GearCategoryBlock({ row: { category, gears, name } }: { row: GearCatego
 }
 
 function GearFields({ gearOrCategory, label }: { gearOrCategory: Gear | GearCategory; label: string | undefined }) {
-  const searchQuery = useFishSearchQuery()
+  const matchedTerms = useMatchedTerms()
   const meshLabel = getMeshLabel(gearOrCategory)
 
   return (
     <>
       {!!label && (
-        <HighlightedText type="default" searchQuery={searchQuery}>
+        <HighlightedText type="default" matchedTerms={matchedTerms}>
           {label}
         </HighlightedText>
       )}
       {!!meshLabel && (
-        <HighlightedText type="default" style={styles.indented} searchQuery={searchQuery}>
+        <HighlightedText type="default" style={styles.indented} matchedTerms={matchedTerms}>
           {meshLabel}
         </HighlightedText>
       )}
       {!!gearOrCategory.remarks && (
-        <MarkdownText style={styles.indented} value={gearOrCategory.remarks} searchQuery={searchQuery} />
+        <MarkdownText style={styles.indented} value={gearOrCategory.remarks} matchedTerms={matchedTerms} />
       )}
     </>
   )

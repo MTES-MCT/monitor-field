@@ -5,10 +5,10 @@ import { fishingPeriodToString } from '../../utils/fishRegulation/fishingPeriodT
 import { styles } from '../style'
 import { Section } from './Section'
 import { SectionTitle } from './SectionTitle'
-import { useFishSearchQuery } from './useFishSearchQuery'
+import { useMatchedTerms } from '../useMatchedTerms'
 
 export function FishingPeriodSection({ fishingPeriod }: { fishingPeriod: FishingPeriod | undefined }) {
-  const searchQuery = useFishSearchQuery()
+  const matchedTerms = useMatchedTerms()
   const text = fishingPeriodToString(fishingPeriod)
 
   if (!fishingPeriod || (!text && !fishingPeriod.otherInfo)) {
@@ -21,12 +21,12 @@ export function FishingPeriodSection({ fishingPeriod }: { fishingPeriod: Fishing
         {`Période de pêche ${fishingPeriod.authorized ? 'autorisée' : 'interdite'}`}
       </SectionTitle>
       {!!text && (
-        <HighlightedText type="default" style={styles.horizontalPadding} searchQuery={searchQuery}>
+        <HighlightedText type="default" style={styles.horizontalPadding} matchedTerms={matchedTerms}>
           {text}
         </HighlightedText>
       )}
       {!!fishingPeriod.otherInfo && (
-        <MarkdownText style={styles.horizontalPadding} value={fishingPeriod.otherInfo} searchQuery={searchQuery} />
+        <MarkdownText style={styles.horizontalPadding} value={fishingPeriod.otherInfo} matchedTerms={matchedTerms} />
       )}
     </Section>
   )

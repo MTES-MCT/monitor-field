@@ -9,11 +9,11 @@ const LINK_COLOR = '#295EDB'
 
 // `<Markdown>` renders a FlatList, which cannot be nested in a ScrollView.
 export function MarkdownText({
-  searchQuery,
+  matchedTerms,
   style,
   value
 }: {
-  searchQuery?: string
+  matchedTerms?: string[]
   style?: StyleProp<ViewStyle>
   value: string
 }) {
@@ -29,14 +29,12 @@ export function MarkdownText({
       strong: { ...text, fontFamily: Fonts.sansBold, fontWeight: 'normal' },
       text
     }
-    const trimmedQuery = searchQuery?.trim()
-
     return {
-      renderer: trimmedQuery ? new HighlightRenderer(trimmedQuery, theme.goldenPoppyBorder) : undefined,
+      renderer: matchedTerms?.length ? new HighlightRenderer(matchedTerms, theme.goldenPoppyBorder) : undefined,
       styles,
       theme: { colors: { border: theme.lightGray, code: theme.cultured, link: LINK_COLOR, text: theme.text } }
     }
-  }, [searchQuery, theme])
+  }, [matchedTerms, theme])
 
   const elements = useMarkdown(value, options)
 

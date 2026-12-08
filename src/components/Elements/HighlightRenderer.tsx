@@ -1,16 +1,16 @@
-import { getHighlightSegments } from '@utils/getHighlightSegments'
+import { getHighlightSegments } from '@domain/entities/regulatoryAreas/search/getHighlightSegments'
 import type { ReactNode } from 'react'
 import { Text, type TextStyle } from 'react-native'
 import { Renderer } from 'react-native-marked'
 
-// Markdown renderer highlighting the parts of the text matching `searchQuery`
+// Markdown renderer highlighting the words found by the search (`matchedTerms`)
 export class HighlightRenderer extends Renderer {
   private highlightStyle: TextStyle
-  private searchQuery: string
+  private matchedTerms: string[]
 
-  constructor(searchQuery: string, highlightColor: string) {
+  constructor(matchedTerms: string[], highlightColor: string) {
     super()
-    this.searchQuery = searchQuery
+    this.matchedTerms = matchedTerms
     this.highlightStyle = { backgroundColor: highlightColor }
   }
 
@@ -43,7 +43,7 @@ export class HighlightRenderer extends Renderer {
       return children
     }
 
-    return getHighlightSegments(children, this.searchQuery).map((segment, index) =>
+    return getHighlightSegments(children, this.matchedTerms).map((segment, index) =>
       segment.highlighted ? (
         // oxlint-disable-next-line react/no-array-index-key
         <Text key={index} style={this.highlightStyle}>

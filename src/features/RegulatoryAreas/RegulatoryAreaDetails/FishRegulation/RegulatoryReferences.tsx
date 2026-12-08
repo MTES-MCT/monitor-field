@@ -8,7 +8,7 @@ import { toPublicLegipecheUrl } from '../../utils/fishRegulation/legipecheUrl'
 import { getRegulatoryTextTypeLabel } from '../../utils/fishRegulation/regulationLabels'
 import { styles } from '../style'
 import { SectionTitle } from './SectionTitle'
-import { useFishSearchQuery } from './useFishSearchQuery'
+import { useMatchedTerms } from '../useMatchedTerms'
 
 const LEGIPECHE_TRACKING_EVENT: TrackingEvent = {
   action: "Consultation d'un lien Légipêche",
@@ -40,7 +40,7 @@ function ReferenceRow({
 }) {
   const globalStyle = useGlobalStyle()
   const openLegipeche = useOpenExternalLink(LEGIPECHE_TRACKING_EVENT, 'RegulatoryReferences')
-  const searchQuery = useFishSearchQuery()
+  const matchedTerms = useMatchedTerms()
   const textTypeLabel = getRegulatoryTextTypeLabel(textType)
 
   return (
@@ -48,7 +48,7 @@ function ReferenceRow({
       <ThemedText type="default">→</ThemedText>
       <View style={{ flex: 1 }}>
         {!!textTypeLabel && (
-          <HighlightedText type="default" searchQuery={searchQuery}>
+          <HighlightedText type="default" matchedTerms={matchedTerms}>
             {textTypeLabel}
           </HighlightedText>
         )}
@@ -57,12 +57,12 @@ function ReferenceRow({
             type="link"
             style={globalStyle.textUnderline}
             onPress={() => openLegipeche(toPublicLegipecheUrl(url))}
-            searchQuery={searchQuery}
+            matchedTerms={matchedTerms}
           >
             {reference}
           </HighlightedText>
         ) : (
-          <HighlightedText type="default" searchQuery={searchQuery}>
+          <HighlightedText type="default" matchedTerms={matchedTerms}>
             {reference}
           </HighlightedText>
         )}

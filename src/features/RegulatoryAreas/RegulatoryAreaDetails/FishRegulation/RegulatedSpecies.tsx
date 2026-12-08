@@ -5,7 +5,7 @@ import { View } from 'react-native'
 import { formatCodeAndName } from '../../utils/fishRegulation/regulationLabels'
 import { styles } from '../style'
 import { type RegulationStatus, SectionTitle } from './SectionTitle'
-import { useFishSearchQuery } from './useFishSearchQuery'
+import { useMatchedTerms } from '../useMatchedTerms'
 
 export function RegulatedSpecies({
   regulatedSpecies,
@@ -14,7 +14,7 @@ export function RegulatedSpecies({
   regulatedSpecies: RegulatedSpeciesType
   status: RegulationStatus
 }) {
-  const searchQuery = useFishSearchQuery()
+  const matchedTerms = useMatchedTerms()
   const { allSpecies, species, speciesGroups } = regulatedSpecies
 
   return (
@@ -23,17 +23,17 @@ export function RegulatedSpecies({
         {`Espèces ${status === 'authorized' ? 'réglementées' : 'interdites'}`}
       </SectionTitle>
       {allSpecies ? (
-        <HighlightedText type="default" style={styles.horizontalPadding} searchQuery={searchQuery}>
+        <HighlightedText type="default" style={styles.horizontalPadding} matchedTerms={matchedTerms}>
           Toutes les espèces
         </HighlightedText>
       ) : (
         <View style={styles.regulationList}>
           {species.map(({ code, name, remarks }, index) => (
             <View key={`${index}-${code}`} style={styles.horizontalPadding}>
-              <HighlightedText type="default" searchQuery={searchQuery}>
+              <HighlightedText type="default" matchedTerms={matchedTerms}>
                 {formatCodeAndName(code, name)}
               </HighlightedText>
-              {!!remarks && <MarkdownText style={styles.indented} value={remarks} searchQuery={searchQuery} />}
+              {!!remarks && <MarkdownText style={styles.indented} value={remarks} matchedTerms={matchedTerms} />}
             </View>
           ))}
           {speciesGroups.map((group, index) => (
@@ -41,7 +41,7 @@ export function RegulatedSpecies({
               key={`${index}-${group}`}
               type="default"
               style={styles.horizontalPadding}
-              searchQuery={searchQuery}
+              matchedTerms={matchedTerms}
             >
               {group}
             </HighlightedText>
