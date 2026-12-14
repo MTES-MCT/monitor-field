@@ -1,4 +1,4 @@
-import { isUsableFix, MAX_FIX_ACCURACY_METERS, MAX_FIX_AGE_MS, type GpsFix } from '../gpsFix'
+import { isAcceptableFix, isFresh, isUsableFix, MAX_FIX_ACCURACY_METERS, MAX_FIX_AGE_MS, type GpsFix } from '../gpsFix'
 
 const NOW = 1_700_000_000_000
 
@@ -34,5 +34,39 @@ describe('isUsableFix', () => {
   it('rejects a missing fix', () => {
     expect(isUsableFix(undefined, NOW)).toBe(false)
     expect(isUsableFix(null, NOW)).toBe(false)
+  })
+})
+
+describe('isFresh', () => {
+  it('accepts a timestamp up to the max age', () => {
+    expect(isFresh(NOW - MAX_FIX_AGE_MS, NOW)).toBe(true)
+  })
+
+  it('rejects an older timestamp', () => {
+    expect(isFresh(NOW - MAX_FIX_AGE_MS - 1, NOW)).toBe(false)
+  })
+})
+
+describe('isAcceptableFix', () => {
+  const policy = { preciseWaitMs: 15_000 }
+
+  it('accepts a precise fix at once', () => {
+    expect(isAcceptableFix(fix(8, 1_000), policy, 0, NOW)).toBe(true)
+  })
+
+  it('refuses an imprecise fix while the precise wait is running', () => {
+    expect(isAcceptableFix(fix(300, 1_000), policy, 14_999, NOW)).toBe(false)
+  })
+
+  it('accepts an imprecise fix once the precise wait is over', () => {
+    expect(isAcceptableFix(fix(300, 1_000), policy, 15_000, NOW)).toBe(true)
+  })
+
+  it('accepts an imprecise fix at once without precise wait', () => {
+    expect(isAcceptableFix(fix(300, 1_000), { preciseWaitMs: 0 }, 0, NOW)).toBe(true)
+  })
+
+  it('never accepts a stale fix', () => {
+    expect(isAcceptableFix(fix(8, MAX_FIX_AGE_MS + 1), { preciseWaitMs: 0 }, 60_000, NOW)).toBe(false)
   })
 })

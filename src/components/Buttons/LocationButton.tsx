@@ -3,14 +3,24 @@ import { useAppContext } from '@contexts/AppContext'
 import { useTheme } from '@hooks/use-theme'
 import { useGlobalStyle } from '@globalStyle'
 import { useLocationStatus } from '@hooks/useLocationStatus'
-import { locateUser } from '@utils/userPosition'
+import { showGpsUnavailableToast, showSearchingGpsToast } from '@components/gpsToasts'
+import { locateUserToCenterMap, NoGpsFixError, type UserCoordinates } from '@utils/userPosition'
 import { Image } from 'expo-image'
 import { useCallback, useEffect, useRef } from 'react'
-import { Pressable, StyleSheet, ToastAndroid, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { logSentryError } from '@utils/sentryLogger'
 
 type LocationButtonProps = {
-  onLocate: (coordinates: { longitude: number; latitude: number }) => void
+  onLocate: (coordinates: UserCoordinates) => void
+}
+
+function reportLocateError(error: unknown) {
+  if (error instanceof NoGpsFixError) {
+    showGpsUnavailableToast()
+    logSentryError(error, 'Unable to retrieve current location', { diagnostics: error.diagnostics })
+    return
+  }
+  logSentryError(error, 'Unable to center the map on the user')
 }
 
 export function LocationButton({ onLocate }: LocationButtonProps) {
@@ -25,14 +35,18 @@ export function LocationButton({ onLocate }: LocationButtonProps) {
   const isLocatingRef = useRef(false)
 
   const getLocation = useCallback(async () => {
-    if (!isLocationEnabled || isLocatingRef.current) return
+    if (!isLocationEnabled) return
+    // A search is already running and will center the map: acknowledge the tap
+    if (isLocatingRef.current) {
+      showSearchingGpsToast()
+      return
+    }
     isLocatingRef.current = true
 
     try {
-      onLocate(await locateUser())
+      onLocate(await locateUserToCenterMap({ onSearching: showSearchingGpsToast }))
     } catch (error) {
-      ToastAndroid.show('Signal GPS indisponible', ToastAndroid.SHORT)
-      logSentryError(error, 'Unable to retrieve current location')
+      reportLocateError(error)
     } finally {
       isLocatingRef.current = false
     }
