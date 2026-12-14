@@ -38,12 +38,13 @@ export const BASE_MAP_SOURCES: Record<BaseMapKey, RasterSourceSpecification> = {
     tiles: [`https://api.mapbox.com/v4/mapbox.satellite/{z}/{x}/{y}.jpg90?access_token=${MAPBOX_KEY}`],
     type: 'raster'
   },
-  // WMS layer (same as MonitorFish), MapLibre fills {bbox-epsg-3857} for each tile
+  // WMS layer (same as MonitorFish), MapLibre fills {bbox-epsg-3857} for each tile.
+  // Images are requested at 512px for a 256px tile so they stay sharp on high-density screens
   SHOM: {
     attribution: '&copy SHOM',
     tileSize: 256,
     tiles: [
-      `https://services.data.shom.fr/${SHOM_KEY}/wms/r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=RASTER_MARINE_3857_WMSR&STYLES=&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}`
+      `https://services.data.shom.fr/${SHOM_KEY}/wms/r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=RASTER_MARINE_3857_WMSR&STYLES=&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}`
     ],
     type: 'raster'
   }

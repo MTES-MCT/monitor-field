@@ -1,3 +1,4 @@
+import { BottomPanel } from '@components/BottomPanel'
 import { CloseButton } from '@components/Buttons/CloseButton'
 import { RadioButton } from '@components/Elements/RadioButton'
 import { ThemedText } from '@components/Elements/Text'
@@ -10,18 +11,7 @@ import useMatomo from '@matomo/useMatomo'
 import { Image } from 'expo-image'
 import { useState, useEffect, useCallback } from 'react'
 import { useAppContext } from '@contexts/AppContext'
-import {
-  Pressable,
-  StyleSheet,
-  Modal,
-  View,
-  ToastAndroid,
-  TextInput,
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  ScrollView
-} from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { Pressable, StyleSheet, View, ToastAndroid, TextInput, ActivityIndicator } from 'react-native'
 
 export function UserFeedback() {
   const theme = useTheme()
@@ -93,87 +83,77 @@ export function UserFeedback() {
       >
         <Image source={require('@assets/icons/message.svg')} style={globalStyle.iconNormal} />
       </Pressable>
-      <Modal visible={isFeedbackModalOpen} animationType="slide" transparent onRequestClose={close}>
-        <SafeAreaView style={styles.overlay}>
-          <KeyboardAvoidingView behavior="padding">
-            <ScrollView style={styles.modalScroll} contentContainerStyle={styles.modalWrapper}>
-              <View style={styles.titleWrapper}>
-                <View style={{ flex: 1 }}>
-                  <ThemedText type="large">Retours utilisateurs</ThemedText>
-                </View>
-                <CloseButton onClose={close} />
-              </View>
+      <BottomPanel visible={isFeedbackModalOpen} onClose={close}>
+        <View style={styles.titleWrapper}>
+          <View style={{ flex: 1 }}>
+            <ThemedText type="large">Retours utilisateurs</ThemedText>
+          </View>
+          <CloseButton onClose={close} />
+        </View>
 
-              <View style={styles.radioButtonsWrapper}>
-                <RadioButton label="Bug" isSelected={type === 'bug'} onPress={() => setType('bug')} />
-                <RadioButton
-                  label="Suggestion"
-                  isSelected={type === 'suggestion'}
-                  onPress={() => setType('suggestion')}
-                />
-              </View>
-              <View style={styles.inputWrapper}>
-                <ThemedText type="label">Unité / Email</ThemedText>
-                <TextInput
-                  style={globalStyle.textInputGray}
-                  value={email}
-                  onChangeText={setEmail}
-                  editable={statut !== 'sending'}
-                  keyboardType="email-address"
-                />
-              </View>
-              <View style={styles.inputWrapper}>
-                <ThemedText type="label">
-                  Objet{' '}
-                  <ThemedText type="label" style={globalStyle.requiredField}>
-                    *
-                  </ThemedText>
-                </ThemedText>
-                <TextInput
-                  style={globalStyle.textInputGray}
-                  value={title}
-                  onChangeText={setTitle}
-                  editable={statut !== 'sending'}
-                />
-              </View>
-              <View style={styles.inputWrapper}>
-                <ThemedText type="label">
-                  Description{' '}
-                  <ThemedText type="label" style={globalStyle.requiredField}>
-                    *
-                  </ThemedText>
-                </ThemedText>
-                <TextInput
-                  style={[globalStyle.textInputGray, styles.textarea]}
-                  value={description}
-                  onChangeText={setDescription}
-                  multiline
-                  editable={statut !== 'sending'}
-                />
-              </View>
-              <View style={styles.separator} />
-              <View style={styles.buttonsWrapper}>
-                <Pressable onPress={close} style={globalStyle.buttonBase}>
-                  <ThemedText type="default">Annuler</ThemedText>
-                </Pressable>
-                <Pressable
-                  style={[globalStyle.buttonBase, { backgroundColor: theme.charcoal }]}
-                  onPress={onSubmit}
-                  disabled={!canSend || statut === 'sending'}
-                >
-                  {statut === 'sending' ? (
-                    <ActivityIndicator color={theme.white} />
-                  ) : (
-                    <ThemedText type="default" themeColor="white">
-                      Envoyer
-                    </ThemedText>
-                  )}
-                </Pressable>
-              </View>
-            </ScrollView>
-          </KeyboardAvoidingView>
-        </SafeAreaView>
-      </Modal>
+        <View style={styles.radioButtonsWrapper}>
+          <RadioButton label="Bug" isSelected={type === 'bug'} onPress={() => setType('bug')} />
+          <RadioButton label="Suggestion" isSelected={type === 'suggestion'} onPress={() => setType('suggestion')} />
+        </View>
+        <View style={styles.inputWrapper}>
+          <ThemedText type="label">Unité / Email</ThemedText>
+          <TextInput
+            style={globalStyle.textInputGray}
+            value={email}
+            onChangeText={setEmail}
+            editable={statut !== 'sending'}
+            keyboardType="email-address"
+          />
+        </View>
+        <View style={styles.inputWrapper}>
+          <ThemedText type="label">
+            Objet{' '}
+            <ThemedText type="label" style={globalStyle.requiredField}>
+              *
+            </ThemedText>
+          </ThemedText>
+          <TextInput
+            style={globalStyle.textInputGray}
+            value={title}
+            onChangeText={setTitle}
+            editable={statut !== 'sending'}
+          />
+        </View>
+        <View style={styles.inputWrapper}>
+          <ThemedText type="label">
+            Description{' '}
+            <ThemedText type="label" style={globalStyle.requiredField}>
+              *
+            </ThemedText>
+          </ThemedText>
+          <TextInput
+            style={[globalStyle.textInputGray, styles.textarea]}
+            value={description}
+            onChangeText={setDescription}
+            multiline
+            editable={statut !== 'sending'}
+          />
+        </View>
+        <View style={styles.separator} />
+        <View style={styles.buttonsWrapper}>
+          <Pressable onPress={close} style={globalStyle.buttonBase}>
+            <ThemedText type="default">Annuler</ThemedText>
+          </Pressable>
+          <Pressable
+            style={[globalStyle.buttonBase, { backgroundColor: theme.charcoal }]}
+            onPress={onSubmit}
+            disabled={!canSend || statut === 'sending'}
+          >
+            {statut === 'sending' ? (
+              <ActivityIndicator color={theme.white} />
+            ) : (
+              <ThemedText type="default" themeColor="white">
+                Envoyer
+              </ThemedText>
+            )}
+          </Pressable>
+        </View>
+      </BottomPanel>
     </>
   )
 }
@@ -188,19 +168,6 @@ const createStyles = theme =>
     inputWrapper: {
       gap: Spacing.one,
       paddingHorizontal: Spacing.four
-    },
-    modalScroll: {
-      backgroundColor: theme.white,
-      flexGrow: 0
-    },
-    modalWrapper: {
-      gap: Spacing.four,
-      paddingBottom: Spacing.three,
-      paddingTop: Spacing.three
-    },
-    overlay: {
-      flex: 1,
-      justifyContent: 'flex-end'
     },
     radioButtonsWrapper: {
       flexDirection: 'row',

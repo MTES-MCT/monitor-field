@@ -437,7 +437,6 @@ function App() {
             </View>
           </View>
         </View>
-        {withOverlay && <View style={[globalStyle.overlay]} />}
         <View style={styles.bottomWrapper}>
           <LocationButton onLocate={handleLocate} />
           <BottomBar searchByQuery={searchByQuery} />
@@ -450,6 +449,8 @@ function App() {
       {isLocationEnabled && userCoordinates && (
         <UserCoordinatesTooltip coordinates={userCoordinates} closeMarker={() => setUserCoordinates(undefined)} />
       )}
+      {/* Rendered last, above every on-map element (search bar, panels, tooltip); bottom panels are Modals so they stay above it */}
+      {withOverlay && <View style={[globalStyle.overlay, styles.overlay]} />}
     </MapLibreMap>
   )
 }
@@ -463,6 +464,11 @@ const styles = StyleSheet.create({
   boutonsWrapper: {
     flexDirection: 'row',
     justifyContent: 'space-between'
+  },
+  overlay: {
+    // Above the SafeAreaView (elevation 1) on Android
+    elevation: 2,
+    zIndex: 2
   },
   safeArea: {
     elevation: 1,

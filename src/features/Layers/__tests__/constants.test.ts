@@ -32,6 +32,10 @@ describe('getBaseMapStyle', () => {
     expect(url).toContain('BBOX={bbox-epsg-3857}')
   })
 
+  it('requests SHOM images at 2x resolution to stay sharp on high-density screens', () => {
+    expect(getTiles(BaseMap.SHOM)[0]).toContain('WIDTH=512&HEIGHT=512')
+  })
+
   it('uses XYZ placeholders for tiled base maps', () => {
     for (const baseMap of [BaseMap.LIGHT, BaseMap.OSM, BaseMap.SATELLITE]) {
       expect(getTiles(baseMap)[0]).toContain('{z}/{x}/{y}')

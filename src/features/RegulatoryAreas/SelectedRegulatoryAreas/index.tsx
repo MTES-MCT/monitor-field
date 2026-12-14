@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '@hooks/use-theme'
 import { useAppContext, type ModalType } from '@contexts/AppContext'
 import { useCameraContext } from '@contexts/CameraContext'
-import { Spacing } from '@constants/theme'
+import { PanelShadow, Spacing } from '@constants/theme'
 import { ThemedText } from '@components/Elements/Text'
 import { StyleSheet } from 'react-native'
 import { useRegulatoryAreasList } from '../hooks/useRegulatoryAreasList'
@@ -72,6 +72,7 @@ export const SelectedRegulatoryAreas = ({
   return (
     <BottomSheet
       ref={modalRef}
+      style={PanelShadow}
       snapPoints={snapPoints}
       index={-1}
       animationConfigs={animationConfigs}

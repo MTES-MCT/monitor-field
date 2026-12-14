@@ -1,3 +1,4 @@
+import { PanelShadow } from '@constants/theme'
 import { CloseButton } from '@components/Buttons/CloseButton'
 import { ThemedText } from '@components/Elements/Text'
 // import { Switch } from '@components/Elements/Switch'
@@ -190,6 +191,7 @@ export function EnvFilters() {
 const createStyles = theme =>
   StyleSheet.create({
     modalContainer: {
+      ...PanelShadow,
       backgroundColor: theme.white,
       flex: 1,
       marginTop: 80
