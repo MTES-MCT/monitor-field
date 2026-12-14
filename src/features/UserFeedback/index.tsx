@@ -1,5 +1,4 @@
 import { BottomPanel } from '@components/BottomPanel'
-import { CloseButton } from '@components/Buttons/CloseButton'
 import { RadioButton } from '@components/Elements/RadioButton'
 import { ThemedText } from '@components/Elements/Text'
 import { Spacing } from '@constants/theme'
@@ -36,6 +35,7 @@ export function UserFeedback() {
     email,
     setEmail
   } = useFeedbackForm()
+  const isSending = statut === 'sending'
 
   const close = useCallback(() => {
     reset()
@@ -83,14 +83,7 @@ export function UserFeedback() {
       >
         <Image source={require('@assets/icons/message.svg')} style={globalStyle.iconNormal} />
       </Pressable>
-      <BottomPanel visible={isFeedbackModalOpen} onClose={close}>
-        <View style={styles.titleWrapper}>
-          <View style={{ flex: 1 }}>
-            <ThemedText type="large">Retours utilisateurs</ThemedText>
-          </View>
-          <CloseButton onClose={close} />
-        </View>
-
+      <BottomPanel title="Retours utilisateurs" visible={isFeedbackModalOpen} onClose={close}>
         <View style={styles.radioButtonsWrapper}>
           <RadioButton label="Bug" isSelected={type === 'bug'} onPress={() => setType('bug')} />
           <RadioButton label="Suggestion" isSelected={type === 'suggestion'} onPress={() => setType('suggestion')} />
@@ -101,7 +94,7 @@ export function UserFeedback() {
             style={globalStyle.textInputGray}
             value={email}
             onChangeText={setEmail}
-            editable={statut !== 'sending'}
+            editable={!isSending}
             keyboardType="email-address"
           />
         </View>
@@ -112,12 +105,7 @@ export function UserFeedback() {
               *
             </ThemedText>
           </ThemedText>
-          <TextInput
-            style={globalStyle.textInputGray}
-            value={title}
-            onChangeText={setTitle}
-            editable={statut !== 'sending'}
-          />
+          <TextInput style={globalStyle.textInputGray} value={title} onChangeText={setTitle} editable={!isSending} />
         </View>
         <View style={styles.inputWrapper}>
           <ThemedText type="label">
@@ -131,7 +119,7 @@ export function UserFeedback() {
             value={description}
             onChangeText={setDescription}
             multiline
-            editable={statut !== 'sending'}
+            editable={!isSending}
           />
         </View>
         <View style={styles.separator} />
@@ -142,9 +130,9 @@ export function UserFeedback() {
           <Pressable
             style={[globalStyle.buttonBase, { backgroundColor: theme.charcoal }]}
             onPress={onSubmit}
-            disabled={!canSend || statut === 'sending'}
+            disabled={!canSend || isSending}
           >
-            {statut === 'sending' ? (
+            {isSending ? (
               <ActivityIndicator color={theme.white} />
             ) : (
               <ThemedText type="default" themeColor="white">
@@ -182,11 +170,5 @@ const createStyles = theme =>
     textarea: {
       height: 120,
       textAlignVertical: 'top'
-    },
-    titleWrapper: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      paddingHorizontal: Spacing.four
     }
   })

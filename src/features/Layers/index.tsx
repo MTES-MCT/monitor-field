@@ -1,5 +1,4 @@
 import { BottomPanel } from '@components/BottomPanel'
-import { CloseButton } from '@components/Buttons/CloseButton'
 import { ThemedText } from '@components/Elements/Text'
 import { Spacing } from '@constants/theme'
 import { useGlobalStyle } from '@globalStyle'
@@ -14,7 +13,9 @@ import { BASE_MAP_STORAGE_KEY, BaseMap, type BaseMapKey } from '@features/Layers
 import { useMMKVString } from 'react-native-mmkv'
 import { storage } from '@storage'
 
-const BASE_MAP_OPTIONS: { image: number; key: BaseMapKey; label: string }[] = [
+type BaseMapOption = { image: number; key: BaseMapKey; label: string }
+
+const BASE_MAP_OPTIONS: BaseMapOption[] = [
   { image: require('@assets/images/base_maps/light.png'), key: BaseMap.LIGHT, label: 'Clair' },
   { image: require('@assets/images/base_maps/osm.png'), key: BaseMap.OSM, label: 'Open Street Map' },
   { image: require('@assets/images/base_maps/marine.png'), key: BaseMap.SHOM, label: 'SHOM' },
@@ -41,7 +42,7 @@ export function Layers() {
   }
 
   const [selectedBaseMap = BaseMap.LIGHT, setSelectedBaseMap] = useMMKVString(BASE_MAP_STORAGE_KEY, storage)
-  const onBasemapClick = (map: BaseMapKey) => {
+  const selectBaseMap = (map: BaseMapKey) => {
     trackEvent({
       action: "Sélection d'un fond de carte",
       category: 'Fond de carte',
@@ -60,36 +61,44 @@ export function Layers() {
       >
         <Image source={require('@assets/icons/ViewOnMap.svg')} style={globalStyle.iconNormal} />
       </Pressable>
-      <BottomPanel visible={isLayerModalOpen} onClose={close}>
-        <View style={styles.titleWrapper}>
-          <View style={{ flex: 1 }}>
-            <ThemedText type="large">Carte</ThemedText>
-          </View>
-          <CloseButton onClose={close} />
-        </View>
+      <BottomPanel title="Carte" visible={isLayerModalOpen} onClose={close}>
         <View style={styles.section}>
           <ThemedText type="small">Fond de carte</ThemedText>
           <View style={styles.baseMaps}>
-            {BASE_MAP_OPTIONS.map(({ key, label, image }) => {
-              const isSelected = selectedBaseMap === key
-
-              return (
-                <Pressable
-                  key={key}
-                  onPress={() => onBasemapClick(key)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isSelected }}
-                  style={styles.baseMapButton}
-                >
-                  <Image source={image} style={[styles.baseMapImage, isSelected && styles.baseMapButtonSelected]} />
-                  <ThemedText style={styles.baseMapText}>{label}</ThemedText>
-                </Pressable>
-              )
-            })}
+            {BASE_MAP_OPTIONS.map(option => (
+              <BaseMapButton
+                key={option.key}
+                option={option}
+                isSelected={selectedBaseMap === option.key}
+                onSelect={selectBaseMap}
+              />
+            ))}
           </View>
         </View>
       </BottomPanel>
     </>
+  )
+}
+
+type BaseMapButtonProps = {
+  isSelected: boolean
+  onSelect: (key: BaseMapKey) => void
+  option: BaseMapOption
+}
+
+function BaseMapButton({ isSelected, onSelect, option: { image, key, label } }: BaseMapButtonProps) {
+  const styles = useThemedStyles(createStyles)
+
+  return (
+    <Pressable
+      onPress={() => onSelect(key)}
+      accessibilityRole="button"
+      accessibilityState={{ selected: isSelected }}
+      style={styles.baseMapButton}
+    >
+      <Image source={image} style={[styles.baseMapImage, isSelected && styles.baseMapButtonSelected]} />
+      <ThemedText style={styles.baseMapText}>{label}</ThemedText>
+    </Pressable>
   )
 }
 
@@ -124,14 +133,6 @@ const createStyles = theme =>
       marginTop: Spacing.five
     },
     section: {
-      paddingHorizontal: Spacing.four
-    },
-    titleWrapper: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      marginBottom: Spacing.two,
-      marginTop: Spacing.two,
       paddingHorizontal: Spacing.four
     }
   })

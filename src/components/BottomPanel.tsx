@@ -1,21 +1,19 @@
+import { CloseButton } from '@components/Buttons/CloseButton'
+import { ThemedText } from '@components/Elements/Text'
 import { PanelShadow, Spacing } from '@constants/theme'
 import { useTheme } from '@hooks/use-theme'
 import type { ReactNode } from 'react'
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet } from 'react-native'
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 type BottomPanelProps = {
   children: ReactNode
   onClose: () => void
+  title: string
   visible: boolean
 }
 
-/**
- * Panel sliding from the bottom of the screen.
- * - Closes on a tap outside the panel or on the Android back button
- * - Its white background extends under the bottom safe area (navigation bar)
- */
-export function BottomPanel({ children, onClose, visible }: BottomPanelProps) {
+export function BottomPanel({ children, onClose, title, visible }: BottomPanelProps) {
   const theme = useTheme()
   const insets = useSafeAreaInsets()
 
@@ -33,6 +31,12 @@ export function BottomPanel({ children, onClose, visible }: BottomPanelProps) {
             style={[styles.scroll, PanelShadow, { backgroundColor: theme.white }]}
             contentContainerStyle={[styles.content, { paddingBottom: Spacing.three + insets.bottom }]}
           >
+            <View style={styles.header}>
+              <ThemedText type="large" style={styles.title}>
+                {title}
+              </ThemedText>
+              <CloseButton onClose={onClose} />
+            </View>
             {children}
           </ScrollView>
         </KeyboardAvoidingView>
@@ -50,7 +54,15 @@ const styles = StyleSheet.create({
     gap: Spacing.four,
     paddingTop: Spacing.three
   },
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    paddingHorizontal: Spacing.four
+  },
   scroll: {
     flexGrow: 0
+  },
+  title: {
+    flex: 1
   }
 })

@@ -1,6 +1,6 @@
-import { PanelShadow } from '@constants/theme'
 import { CloseButton } from '@components/Buttons/CloseButton'
 import { ThemedText } from '@components/Elements/Text'
+import { PanelShadow } from '@constants/theme'
 // import { Switch } from '@components/Elements/Switch'
 import { useRegulatoryAreasContext } from '@contexts/RegulatoryAreasContext'
 import { Image } from 'expo-image'

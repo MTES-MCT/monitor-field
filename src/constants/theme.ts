@@ -179,7 +179,6 @@ export type Accent = 'PRIMARY' | 'SECONDARY'
 export const BottomTabInset = 80
 export const MaxContentWidth = 800
 
-// Shadow of panels (modals, bottom sheets), so they stand out over light base maps
 export const PanelShadow = {
   boxShadow: '0 3px 6px 0 rgba(112, 119, 133, 0.25)'
 } as const
