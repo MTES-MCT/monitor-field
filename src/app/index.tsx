@@ -53,7 +53,8 @@ import { storage } from '@storage'
 import { useRegulatoryAreaSearchQuery } from '@features/RegulatoryAreas/hooks/useRegulatoryAreaSearchQuery'
 import { getRegulatoryAreasByIds } from '@features/RegulatoryAreas/useCases/getRegulatoryAreasByIds'
 import { useLocationStatus } from '@hooks/useLocationStatus'
-import { locateUser } from '@utils/userPosition'
+import { locateUserForCoordinates } from '@utils/userPosition'
+import { showSearchingGpsToast } from '@components/gpsToasts'
 import { useRegulatoryAreaByIdLayer } from '@features/RegulatoryAreas/hooks/useRegulatoryAreaByIdLayer'
 import useMatomo from '@matomo/useMatomo'
 import { getAndroidId, getModel, getSystemName, getSystemVersion, getVersion } from 'react-native-device-info'
@@ -291,7 +292,7 @@ function App() {
     }
 
     try {
-      setUserCoordinates(await locateUser())
+      setUserCoordinates(await locateUserForCoordinates({ onSearching: showSearchingGpsToast }))
     } catch (_) {
       ToastAndroid.show('Impossible de récupérer votre localisation', ToastAndroid.SHORT)
     }

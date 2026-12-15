@@ -1,0 +1,117 @@
+diff --git a/node_modules/@maplibre/maplibre-react-native/android/src/main/location-engine-default/org/maplibre/reactnative/location/engine/GpsLocationEngineImpl.kt b/node_modules/@maplibre/maplibre-react-native/android/src/main/location-engine-default/org/maplibre/reactnative/location/engine/GpsLocationEngineImpl.kt
+new file mode 100644
+index 0000000..42a34ba
+--- /dev/null
++++ b/node_modules/@maplibre/maplibre-react-native/android/src/main/location-engine-default/org/maplibre/reactnative/location/engine/GpsLocationEngineImpl.kt
+@@ -0,0 +1,95 @@
++package org.maplibre.reactnative.location.engine
++
++import android.annotation.SuppressLint
++import android.app.PendingIntent
++import android.content.Context
++import android.location.LocationManager
++import android.os.Build
++import android.os.Looper
++import androidx.core.location.LocationListenerCompat
++import androidx.core.location.LocationManagerCompat
++import androidx.core.location.LocationRequestCompat
++import org.maplibre.android.location.engine.LocationEngineCallback
++import org.maplibre.android.location.engine.LocationEngineImpl
++import org.maplibre.android.location.engine.LocationEngineRequest
++import org.maplibre.android.location.engine.LocationEngineResult
++
++/**
++ * Location engine backed by the GNSS receiver only: no Wi-Fi, cell or Google Play Services.
++ *
++ * MapLibre's default engine selects the platform "fused" provider and requests it through the
++ * legacy LocationManager API, which Android 12+ serves with Balanced (Wi-Fi/cell) accuracy: the
++ * engine never switches the GPS on by itself, and offline the updates stop.
++ * Upstream issue, still open: https://github.com/maplibre/maplibre-native/issues/3539
++ * Same fix in the navigation SDK: https://github.com/maplibre/maplibre-navigation-android/pull/247
++ *
++ * The requested priority is deliberately ignored: this app always wants the GPS.
++ *
++ * Added by monitorfield through patch-package (patches/@maplibre+maplibre-react-native+*.patch):
++ * see adrs/0002-localisation-gps-uniquement.md before editing it or upgrading MapLibre.
++ */
++@SuppressLint("MissingPermission") // MapLibre checks the location permissions before using the engine
++class GpsLocationEngineImpl(
++    context: Context,
++) : LocationEngineImpl<LocationListenerCompat> {
++    private val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
++
++    override fun createListener(callback: LocationEngineCallback<LocationEngineResult>) =
++        LocationListenerCompat { location -> callback.onSuccess(LocationEngineResult.create(location)) }
++
++    override fun getLastLocation(callback: LocationEngineCallback<LocationEngineResult>) {
++        val location = locationManager.getLastKnownLocation(GPS)
++        if (location != null) {
++            callback.onSuccess(LocationEngineResult.create(location))
++        } else {
++            callback.onFailure(Exception("Last GPS location unavailable"))
++        }
++    }
++
++    override fun requestLocationUpdates(
++        request: LocationEngineRequest,
++        listener: LocationListenerCompat,
++        looper: Looper?,
++    ) {
++        LocationManagerCompat.requestLocationUpdates(
++            locationManager,
++            GPS,
++            request.toGpsRequest(),
++            listener,
++            looper ?: Looper.getMainLooper(),
++        )
++    }
++
++    // Not used by MapLibre React Native, implemented for completeness of the engine contract
++    override fun requestLocationUpdates(
++        request: LocationEngineRequest,
++        pendingIntent: PendingIntent,
++    ) {
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
++            locationManager.requestLocationUpdates(GPS, request.toGpsRequest().toLocationRequest(), pendingIntent)
++        } else {
++            @Suppress("DEPRECATION")
++            locationManager.requestLocationUpdates(GPS, request.interval, request.displacement, pendingIntent)
++        }
++    }
++
++    // LocationEngineProxy passes null for a callback it never registered
++    override fun removeLocationUpdates(listener: LocationListenerCompat?) {
++        listener?.let { LocationManagerCompat.removeUpdates(locationManager, it) }
++    }
++
++    override fun removeLocationUpdates(pendingIntent: PendingIntent?) {
++        pendingIntent?.let { locationManager.removeUpdates(it) }
++    }
++
++    private fun LocationEngineRequest.toGpsRequest() =
++        LocationRequestCompat
++            .Builder(interval)
++            .setQuality(LocationRequestCompat.QUALITY_HIGH_ACCURACY)
++            .setMinUpdateDistanceMeters(displacement)
++            .build()
++
++    private companion object {
++        const val GPS = LocationManager.GPS_PROVIDER
++    }
++}
+diff --git a/node_modules/@maplibre/maplibre-react-native/android/src/main/location-engine-default/org/maplibre/reactnative/location/engine/LocationEngineProvider.kt b/node_modules/@maplibre/maplibre-react-native/android/src/main/location-engine-default/org/maplibre/reactnative/location/engine/LocationEngineProvider.kt
+index 506acdd..e4cf748 100644
+--- a/node_modules/@maplibre/maplibre-react-native/android/src/main/location-engine-default/org/maplibre/reactnative/location/engine/LocationEngineProvider.kt
++++ b/node_modules/@maplibre/maplibre-react-native/android/src/main/location-engine-default/org/maplibre/reactnative/location/engine/LocationEngineProvider.kt
+@@ -2,7 +2,10 @@ package org.maplibre.reactnative.location.engine
+ 
+ import android.content.Context
+ import org.maplibre.android.location.engine.LocationEngine
++import org.maplibre.android.location.engine.LocationEngineProxy
+ 
+ class LocationEngineProvider : LocationEngineProvidable {
+-    override fun getLocationEngine(context: Context): LocationEngine = DefaultLocationEngineProvider().getLocationEngine(context)
++    // monitorfield patch: GNSS only, the default MapLibre engine does not switch the GPS on by itself on Android 12+
++    // (https://github.com/maplibre/maplibre-native/issues/3539, see adrs/0002-localisation-gps-uniquement.md)
++    override fun getLocationEngine(context: Context): LocationEngine = LocationEngineProxy(GpsLocationEngineImpl(context.applicationContext))
+ }
