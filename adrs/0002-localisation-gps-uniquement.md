@@ -111,10 +111,17 @@ par le téléphone : un vrai démarrage à froid (téléphone éteint plusieurs 
 - **Pas de position en intérieur** sans réception satellite (pas de point bleu), par exemple en salle d'opérations.
 - **Premier calage lent sans réseau** : sans assistance (A-GPS), il peut prendre de quelques secondes à quelques
   minutes. Le délai d'attente côté JS est de 120 s (`FIX_TIMEOUT_MS`).
-- **Le patch est lié à la version de MapLibre** (`11.3.4` dans le nom du fichier). À chaque montée de version :
-  1. vérifier que le patch s'applique (`npm install` échoue sinon) ;
-  2. reconstruire l'application native ;
-  3. contrôler sur un téléphone, application ouverte :
+- **Le patch peut ne plus s'appliquer après une montée de version de MapLibre.** `postinstall` échoue alors
+  (`--error-on-fail`). Si la version change mais que le patch s'applique encore, un simple avertissement s'affiche. À
+  chaque montée de version :
+  1. vérifier si maplibre-native#3539 est résolu : si MapLibre permet de choisir le fournisseur `gps`, supprimer le
+     patch ;
+  2. installer la nouvelle version, puis lancer `npm run postinstall` : `npm install <paquet>@<version>` ne le lance
+     pas, et laisse MapLibre **sans le patch** ;
+  3. si le patch ne s'applique pas, reporter les changements à la main dans `node_modules`, puis le régénérer (commande
+     ci-dessous) ;
+  4. reconstruire l'application native ;
+  5. contrôler sur un téléphone, application ouverte :
 
      ```bash
      adb shell dumpsys location | grep -A1 "gps provider:"
@@ -128,7 +135,6 @@ par le téléphone : un vrai démarrage à froid (téléphone éteint plusieurs 
   npx patch-package @maplibre/maplibre-react-native --exclude '^android/build/|^package\.json$'
   ```
 
-- **Google Play** : à partir du 27 janvier 2027, une application qui demande la position précise
-  (`ACCESS_FINE_LOCATION`) doit le justifier dans la Play Console. Le GPS seul en dépend : la déclaration est à faire
-  avant cette date.
-- Si MapLibre permet un jour de choisir le fournisseur `gps` (voir maplibre-native#3539), le patch peut être supprimé.
+- **Google Play** : la position précise (`ACCESS_FINE_LOCATION`) doit être justifiée dans la Play Console avant le 27
+  janvier 2027. Texte et démarche : [docs/google-play-localisation.md](../docs/google-play-localisation.md). Les
+  permissions de localisation en arrière-plan, inutilisées, ont été retirées de `app.json`.

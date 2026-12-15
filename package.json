@@ -15,7 +15,7 @@
     "test:coverage": "jest --coverage",
     "build:android:production": "eas build --platform android --profile production",
     "build:android:production:ci": "eas build --platform android --profile production --non-interactive",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package --error-on-fail"
   },
   "dependencies": {
     "@expo/ui": "57.0.20",
