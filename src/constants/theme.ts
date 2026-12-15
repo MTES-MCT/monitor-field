@@ -180,5 +180,5 @@ export const BottomTabInset = 80
 export const MaxContentWidth = 800
 
 export const PanelShadow = {
-  boxShadow: '0 3px 6px 0 rgba(112, 119, 133, 0.25)'
+  boxShadow: '0 1px 30px 0 rgba(0, 0, 0, 0.25)'
 } as const
