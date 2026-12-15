@@ -88,8 +88,27 @@ function toMiniSearchQuery(clauses: SearchClause[]): Query {
   return { combineWith: 'AND', queries: clauses.map(toClauseQuery) }
 }
 
-function toSearchHit({ id, score, terms }: SearchResult): RegulatoryAreaSearchHit {
-  return { id: Number(id), matchedTerms: terms, score }
+/**
+ * The found words to highlight. The words found for a multi-word alternative are replaced by the whole
+ * phrase: « csj » gives « coquille saint jacques », not « saint », also found in « Saint-Nicolas ».
+ */
+function toMatchedTerms(foundTerms: string[], clauses: SearchClause[]): string[] {
+  const alternatives = clauses.flat().map(({ terms }) => terms)
+  const phrases = alternatives.filter(terms => terms.length > 1)
+  const phraseWords = phrases.flat()
+  const singleWords = alternatives.filter(terms => terms.length === 1).flat()
+
+  const isFoundByOneOf = (foundTerm: string, words: string[]) => words.some(word => foundTerm.startsWith(word))
+  const foundWords = foundTerms.filter(term => !isFoundByOneOf(term, phraseWords) || isFoundByOneOf(term, singleWords))
+  const foundPhrases = phrases
+    .filter(words => words.every(word => foundTerms.some(term => term.startsWith(word))))
+    .map(words => words.join(' '))
+
+  return [...foundWords, ...foundPhrases]
+}
+
+function toSearchHit({ id, score, terms }: SearchResult, clauses: SearchClause[]): RegulatoryAreaSearchHit {
+  return { id: Number(id), matchedTerms: toMatchedTerms(terms, clauses), score }
 }
 
 export function createMiniSearchRegulatoryAreaSearchIndex({
@@ -140,7 +159,7 @@ export function createMiniSearchRegulatoryAreaSearchIndex({
 
       const index = await getOrBuildIndex(dataset)
 
-      return index.search(toMiniSearchQuery(clauses)).map(toSearchHit)
+      return index.search(toMiniSearchQuery(clauses)).map(result => toSearchHit(result, clauses))
     }
   }
 }

@@ -18,7 +18,7 @@ export function HighlightedText({ children, matchedTerms, ...rest }: Highlighted
     // oxlint-disable-next-line react/jsx-props-no-spreading
     <ThemedText {...rest}>
       {segments.map((segment, index) =>
-        segment.highlighted ? (
+        segment.isHighlighted ? (
           // oxlint-disable-next-line react/no-array-index-key
           <Text key={index} style={{ backgroundColor: theme.goldenPoppyBorder }}>
             {segment.text}

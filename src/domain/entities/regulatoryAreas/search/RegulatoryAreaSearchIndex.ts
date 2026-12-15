@@ -4,7 +4,10 @@ import type { RegulatoryAreaSummary } from '../RegulatoryAreaSummary'
 export type RegulatoryAreaSearchHit = {
   id: number
   score: number
-  /** The words of the area's texts that the search found, as indexed (« mouillage » for « mouil »). */
+  /**
+   * The words of the area's texts that the search found, as indexed (« mouillage » for « mouil »).
+   * A multi-word lexicon form is one entry (« coquille saint jacques »), as its words mean nothing apart.
+   */
   matchedTerms: string[]
 }
 

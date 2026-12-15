@@ -44,7 +44,7 @@ export class HighlightRenderer extends Renderer {
     }
 
     return getHighlightSegments(children, this.matchedTerms).map((segment, index) =>
-      segment.highlighted ? (
+      segment.isHighlighted ? (
         // oxlint-disable-next-line react/no-array-index-key
         <Text key={index} style={this.highlightStyle}>
           {segment.text}

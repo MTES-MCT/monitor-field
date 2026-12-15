@@ -50,6 +50,7 @@ import { Layers } from '@features/Layers'
 import { BASE_LAYER_ID, BASE_MAP_STORAGE_KEY, BaseMap, getBaseMapStyle, isBaseMapKey } from '@features/Layers/constants'
 import { useMMKVString } from 'react-native-mmkv'
 import { storage } from '@storage'
+import { useRegulatoryAreaSearchQuery } from '@features/RegulatoryAreas/hooks/useRegulatoryAreaSearchQuery'
 import { getRegulatoryAreasByIds } from '@features/RegulatoryAreas/useCases/getRegulatoryAreasByIds'
 import { useLocationStatus } from '@hooks/useLocationStatus'
 import { locateUser } from '@utils/userPosition'
@@ -123,6 +124,7 @@ function App() {
     setSearchBbox,
     setIsolatedRegulatoryAreaId
   } = useRegulatoryAreasContext()
+  const { searchQuery } = useRegulatoryAreaSearchQuery()
 
   const [storedBaseMap] = useMMKVString(BASE_MAP_STORAGE_KEY, storage)
   const baseMap = isBaseMapKey(storedBaseMap) ? storedBaseMap : BaseMap.LIGHT
@@ -193,7 +195,7 @@ function App() {
         .map(Number)
         .filter(id => Number.isFinite(id))
 
-      const clickedRegulatoryAreas = await getRegulatoryAreasByIds(config.mode, ids)
+      const clickedRegulatoryAreas = await getRegulatoryAreasByIds(config.mode, ids, searchQuery)
 
       if (clickedRegulatoryAreas.length === 0) {
         setClickedCoordinate(undefined)
@@ -226,6 +228,7 @@ function App() {
       config,
       mapRef,
       regulatoryAreaLayer.ids,
+      searchQuery,
       setSelectedRegulatoryArea,
       setActiveModal,
       setClickedCoordinate,

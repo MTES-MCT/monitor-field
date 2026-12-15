@@ -128,6 +128,18 @@ describe('MiniSearchRegulatoryAreaSearchIndex', () => {
     expect(typoHit?.matchedTerms).toEqual(['douarnenez'])
   })
 
+  it('returns a multi-word synonym as one phrase, and its words alone only when searched', async () => {
+    const getMatchedTerms = async (query: string) =>
+      (await index.search('env', query)).find(({ id }) => id === 18)?.matchedTerms
+
+    const synonymTerms = await getMatchedTerms('csj')
+    expect(synonymTerms).toContain('coquilles saint jacques')
+    expect(synonymTerms).not.toContain('saint')
+    expect(synonymTerms).not.toContain('jacques')
+
+    expect(await getMatchedTerms('csj saint')).toEqual(expect.arrayContaining(['coquilles saint jacques', 'saint']))
+  })
+
   it('requires every word, in any field', async () => {
     expect(await searchFish('cotes armor plongee')).toEqual([2])
     expect(await searchFish('chaluts manche')).toEqual([3])

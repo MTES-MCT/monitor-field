@@ -138,6 +138,11 @@ forme indexée fait partie des termes trouvés. L'ancien surlignage par sous-cha
 correspondances par préfixe, faute de frappe ou synonyme sont surlignées exactement comme la recherche
 les a trouvées.
 
+Une forme du lexique en plusieurs mots est portée comme une seule expression
+(« coquille saint jacques » pour « csj »), surlignée seulement là où ses mots se suivent : « csj » ne
+surligne pas le « Saint » de « Saint-Nicolas ». La recherche, elle, accepte ces mots dispersés dans les
+champs d'une zone : une telle zone est trouvée, mais peut n'avoir aucun surlignage.
+
 ### 7. Une requête par jeu de données
 
 `RegulatoryAreaFilters.searchQuery` devient un `Record<RegulatoryAreaDataset, string | undefined>`, qui
@@ -168,7 +173,7 @@ modifient. Changer de mode conserve les deux recherches.
   frappe trouvent ce que l'agent cherche.
 - Moins de faux positifs : correspondance par mot, et ni faute de frappe ni préfixe sur les codes
   ambigus.
-- Le surlignage correspond toujours à la recherche.
+- Le surlignage vient de la recherche, et non d'une seconde recherche faite à part.
 - MiniSearch est derrière un port du domaine. Les cas d'usage sont testés avec l'index réel ; le lexique
   et l'extension de la requête sont testés séparément.
 
