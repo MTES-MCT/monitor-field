@@ -18,11 +18,16 @@ Sur Android, la position (point bleu, bouton de localisation, coordonnées) vien
 2. l'interroge avec l'ancienne API `requestLocationUpdates(provider, interval, distance, …)`, qu'Android sert alors en
    mode **BALANCED** (Wi-Fi, antennes).
 
-Mesuré sur un Pixel 9a (Android 17) avec `adb shell dumpsys location`, application ouverte :
+**MapLibre n'allume donc pas le GPS de lui-même.** Il n'en profite que si une autre demande haute précision l'allume
+(une autre application, par exemple). Mesuré sur un Pixel 9a (Android 17) avec `adb shell dumpsys location`, application
+ouverte, fournisseur `gps` à `ProviderRequest[OFF]` dans les deux cas :
 
-- le fournisseur `gps` reste à `ProviderRequest[OFF]` : **le GPS ne s'allume jamais** ;
-- une position arrive toutes les **30 s** environ, avec la précision du Wi-Fi ;
-- l'affichage des coordonnées, qui attend une position précise et récente, met jusqu'à 30 s.
+- **en ligne, en intérieur** : une position toutes les **30 s** environ, avec la précision du Wi-Fi. L'affichage des
+  coordonnées, qui attend une position précise et récente, met jusqu'à 30 s ;
+- **en mode avion, Wi-Fi coupé** : une position juste après le passage en mode avion, puis **plus aucune** pendant plus
+  de 3 minutes. Les coordonnées ne s'affichent pas.
+
+Le comportement peut varier selon le téléphone et la version d'Android : seul le Pixel 9a a été mesuré.
 
 Le problème est connu en amont et toujours ouvert :
 [maplibre-native#3539](https://github.com/maplibre/maplibre-native/issues/3539). Le même diagnostic a été corrigé dans
@@ -73,6 +78,9 @@ précision, âge de la dernière position).
   et antennes imprécises.
 - **Requête haute précision `expo-location` en parallèle de MapLibre** (correctif précédent, retiré depuis). Elle
   allumait le GPS par effet de bord, sans que MapLibre le demande. Fragile, et elle passe par Google Play Services.
+  C'est l'explication la plus probable du comparatif du 1er décembre, où MapLibre recevait des positions GPS en mode
+  avion : les deux demandes tournaient en même temps. On en avait conclu à tort que celle d'`expo-location` était
+  inutile.
 - **Corriger MapLibre en amont.** Écarté : la correction ne profiterait à l'app qu'après une version de MapLibre, et le
   patch suffit.
 
@@ -85,6 +93,18 @@ précision, âge de la dernière position).
 - Le bouton de localisation centre la carte tout de suite s'il connaît une position récente.
 - Les coordonnées s'affichent en moins d'une seconde quand le GPS a une position.
 - Aucune dépendance à Google Play Services pour la position.
+
+### Vérification en mode avion
+
+Pixel 9a (Android 17), version release, Wi-Fi coupé, le 15 décembre 2026 :
+
+| Situation                      | Première position | Ensuite                |
+| ------------------------------ | ----------------- | ---------------------- |
+| Application déjà synchronisée  | 56 s              | une position / seconde |
+| Après redémarrage du téléphone | 3,4 s             | une position / seconde |
+
+Les coordonnées s'affichent dans les deux cas. Le redémarrage n'a sans doute pas effacé les données satellites gardées
+par le téléphone : un vrai démarrage à froid (téléphone éteint plusieurs jours) reste à mesurer et peut être plus long.
 
 ### Négatives / points d'attention
 

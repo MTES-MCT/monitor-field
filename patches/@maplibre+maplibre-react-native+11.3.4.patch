@@ -25,7 +25,7 @@ index 0000000..42a34ba
 + *
 + * MapLibre's default engine selects the platform "fused" provider and requests it through the
 + * legacy LocationManager API, which Android 12+ serves with Balanced (Wi-Fi/cell) accuracy: the
-+ * GPS is never switched on and updates come every ~30 s.
++ * engine never switches the GPS on by itself, and offline the updates stop.
 + * Upstream issue, still open: https://github.com/maplibre/maplibre-native/issues/3539
 + * Same fix in the navigation SDK: https://github.com/maplibre/maplibre-navigation-android/pull/247
 + *
@@ -111,7 +111,7 @@ index 506acdd..e4cf748 100644
  
  class LocationEngineProvider : LocationEngineProvidable {
 -    override fun getLocationEngine(context: Context): LocationEngine = DefaultLocationEngineProvider().getLocationEngine(context)
-+    // monitorfield patch: GNSS only, the default MapLibre engine never switches the GPS on on Android 12+
++    // monitorfield patch: GNSS only, the default MapLibre engine does not switch the GPS on by itself on Android 12+
 +    // (https://github.com/maplibre/maplibre-native/issues/3539, see adrs/0002-localisation-gps-uniquement.md)
 +    override fun getLocationEngine(context: Context): LocationEngine = LocationEngineProxy(GpsLocationEngineImpl(context.applicationContext))
  }
