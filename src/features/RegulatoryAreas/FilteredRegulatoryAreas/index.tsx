@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '@hooks/use-theme'
 import { useAppContext, type ModalType } from '@contexts/AppContext'
 import { StyleSheet, TextInput, View } from 'react-native'
-import { Spacing } from '@constants/theme'
+import { PanelShadow, Spacing } from '@constants/theme'
 import { useRouter } from 'expo-router'
 import { EnvFilters } from './EnvFilters'
 import { ThemedText } from '@components/Elements/Text'
@@ -96,6 +96,7 @@ export const FilteredRegulatoryAreas = ({ openRegulatoryAreaDetails }: FilteredR
     <BottomSheet
       ref={modalRef}
       animatedIndex={animatedIndex}
+      style={PanelShadow}
       snapPoints={snapPoints}
       index={-1}
       animationConfigs={animationConfigs}

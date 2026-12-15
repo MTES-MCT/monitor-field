@@ -4,6 +4,9 @@ const MAPBOX_KEY = process.env.EXPO_PUBLIC_MAPBOX_KEY
 const CARTO_KEY = process.env.EXPO_PUBLIC_CARTO_KEY
 const SHOM_KEY = process.env.EXPO_PUBLIC_SHOM_KEY
 
+const TILE_SIZE = 256
+const HIGH_DENSITY_IMAGE_SIZE = TILE_SIZE * 2
+
 export const BaseMap = {
   LIGHT: 'LIGHT',
   OSM: 'OSM',
@@ -20,30 +23,30 @@ export const BASE_LAYER_ID = 'baseMap'
 export const BASE_MAP_SOURCES: Record<BaseMapKey, RasterSourceSpecification> = {
   LIGHT: {
     attribution: '&copy OpenStreetMap contributors &copy CARTO',
-    tileSize: 256,
+    tileSize: TILE_SIZE,
     tiles: [`https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png?key=${CARTO_KEY}`],
     type: 'raster'
   },
   OSM: {
     attribution: '&copy OpenStreetMap contributors',
     maxzoom: 19,
-    tileSize: 256,
+    tileSize: TILE_SIZE,
     tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
     type: 'raster'
   },
   SATELLITE: {
     attribution: '&copy Mapbox &copy OpenStreetMap contributors',
     maxzoom: 19,
-    tileSize: 256,
+    tileSize: TILE_SIZE,
     tiles: [`https://api.mapbox.com/v4/mapbox.satellite/{z}/{x}/{y}.jpg90?access_token=${MAPBOX_KEY}`],
     type: 'raster'
   },
   // WMS layer (same as MonitorFish), MapLibre fills {bbox-epsg-3857} for each tile
   SHOM: {
     attribution: '&copy SHOM',
-    tileSize: 256,
+    tileSize: TILE_SIZE,
     tiles: [
-      `https://services.data.shom.fr/${SHOM_KEY}/wms/r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=RASTER_MARINE_3857_WMSR&STYLES=&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}`
+      `https://services.data.shom.fr/${SHOM_KEY}/wms/r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=RASTER_MARINE_3857_WMSR&STYLES=&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:3857&WIDTH=${HIGH_DENSITY_IMAGE_SIZE}&HEIGHT=${HIGH_DENSITY_IMAGE_SIZE}&BBOX={bbox-epsg-3857}`
     ],
     type: 'raster'
   }

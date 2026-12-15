@@ -1,5 +1,6 @@
 import { CloseButton } from '@components/Buttons/CloseButton'
 import { ThemedText } from '@components/Elements/Text'
+import { PanelShadow } from '@constants/theme'
 // import { Switch } from '@components/Elements/Switch'
 import { useRegulatoryAreasContext } from '@contexts/RegulatoryAreasContext'
 import { Image } from 'expo-image'
@@ -190,6 +191,7 @@ export function EnvFilters() {
 const createStyles = theme =>
   StyleSheet.create({
     modalContainer: {
+      ...PanelShadow,
       backgroundColor: theme.white,
       flex: 1,
       marginTop: 80

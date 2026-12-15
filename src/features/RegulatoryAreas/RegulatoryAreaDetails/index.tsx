@@ -1,3 +1,4 @@
+import { PanelShadow } from '@constants/theme'
 import { useRegulatoryAreasContext } from '@contexts/RegulatoryAreasContext'
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet'
 import { useTheme } from '@hooks/use-theme'
@@ -63,6 +64,7 @@ export const RegulatoryAreaDetails = ({ onClose }: { onClose: (origin: ModalType
   return (
     <BottomSheet
       ref={modalRef}
+      style={PanelShadow}
       snapPoints={snapPoints}
       index={-1}
       enableDynamicSizing={false}

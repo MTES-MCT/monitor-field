@@ -437,7 +437,6 @@ function App() {
             </View>
           </View>
         </View>
-        {withOverlay && <View style={[globalStyle.overlay]} />}
         <View style={styles.bottomWrapper}>
           <LocationButton onLocate={handleLocate} />
           <BottomBar searchByQuery={searchByQuery} />
@@ -450,6 +449,7 @@ function App() {
       {isLocationEnabled && userCoordinates && (
         <UserCoordinatesTooltip coordinates={userCoordinates} closeMarker={() => setUserCoordinates(undefined)} />
       )}
+      {withOverlay && <View style={[globalStyle.overlay, styles.overlay]} />}
     </MapLibreMap>
   )
 }
@@ -463,6 +463,10 @@ const styles = StyleSheet.create({
   boutonsWrapper: {
     flexDirection: 'row',
     justifyContent: 'space-between'
+  },
+  overlay: {
+    elevation: 2,
+    zIndex: 2
   },
   safeArea: {
     elevation: 1,

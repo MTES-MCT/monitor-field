@@ -178,3 +178,7 @@ export type Size = 'SMALL' | 'NORMAL' | 'LARGE'
 export type Accent = 'PRIMARY' | 'SECONDARY'
 export const BottomTabInset = 80
 export const MaxContentWidth = 800
+
+export const PanelShadow = {
+  boxShadow: '0 1px 30px 0 rgba(0, 0, 0, 0.25)'
+} as const
