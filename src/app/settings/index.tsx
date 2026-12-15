@@ -139,7 +139,7 @@ export default function Settings() {
             {formattedLastUpdateDate ? `Dernière mise à jour le ${formattedLastUpdateDate}` : 'Jamais mis à jour'}
           </ThemedText>
           <View style={globalStyle.separator} />
-          <View style={styles.section}>
+          <View style={styles.subSection}>
             <ThemedText type="small">Secteur de téléchargement des zones</ThemedText>
             <ThemedText type="default">
               Les réglementations ne pourront être chargées sur la carte que dans le(s) secteur(s) choisi
@@ -239,5 +239,8 @@ const createStyles = theme =>
     section: {
       gap: Spacing.two,
       paddingHorizontal: Spacing.four
+    },
+    subSection: {
+      gap: Spacing.two
     }
   })
