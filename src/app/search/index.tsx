@@ -2,31 +2,26 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useCurrentRouteInfo, useRouter } from 'expo-router'
 import { useAppContext } from '@contexts/AppContext'
 import { useGlobalStyle } from '@globalStyle'
-import { useRegulatoryAreasContext } from '@contexts/RegulatoryAreasContext'
 import { Pressable, StyleSheet, TextInput, View } from 'react-native'
 import { Spacing } from '@constants/theme'
-import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { Image } from 'expo-image'
 import { ThemedText } from '@components/Elements/Text'
 import useMatomo from '@matomo/useMatomo'
 import { useBackHandler } from '@hooks/useBackHandler'
 import { SearchInput } from '@components/SearchInput'
+import { useRegulatoryAreaSearchQuery } from '@features/RegulatoryAreas/hooks/useRegulatoryAreaSearchQuery'
 
 export default function SearchPage() {
   const inputRef = useRef<TextInput | null>(null)
 
   const router = useRouter()
   const currentRouteInfo = useCurrentRouteInfo()
-  const { filters, setFilters } = useRegulatoryAreasContext()
-  const { config, setActiveModal } = useAppContext()
+  const { setActiveModal } = useAppContext()
   const globalStyle = useGlobalStyle()
   const { trackScreenView } = useMatomo()
 
-  const searchQuery = useMemo(() => {
-    return config.mode === 'MONITORENV'
-      ? (filters.searchQueryEnv?.trim() ?? undefined)
-      : (filters.searchQueryFish?.trim() ?? undefined)
-  }, [config.mode, filters.searchQueryEnv, filters.searchQueryFish])
+  const { searchQuery, setSearchQuery } = useRegulatoryAreaSearchQuery()
 
   const [text, setText] = useState(searchQuery ?? '')
 
@@ -45,18 +40,12 @@ export default function SearchPage() {
   }
 
   const submitResearch = useCallback(() => {
-    const trimmedText = text?.trim()
-    setFilters(currentFilters => ({
-      ...currentFilters,
-      ...(config.mode === 'MONITORENV'
-        ? { searchQueryEnv: trimmedText ?? undefined }
-        : { searchQueryFish: trimmedText ?? undefined })
-    }))
+    setSearchQuery(text)
 
     setActiveModal('REGULATORY_AREAS_LIST_MODAL')
 
     router.back()
-  }, [text, config.mode, setFilters, setActiveModal, router])
+  }, [text, setSearchQuery, setActiveModal, router])
 
   const changeText = (newText: string) => {
     setText(newText)
@@ -64,10 +53,7 @@ export default function SearchPage() {
 
   const clearText = () => {
     setText('')
-    setFilters(currentFilters => ({
-      ...currentFilters,
-      ...(config.mode === 'MONITORENV' ? { searchQueryEnv: undefined } : { searchQueryFish: undefined })
-    }))
+    setSearchQuery(undefined)
   }
 
   useBackHandler(closePage, currentRouteInfo?.pathname.includes('/search'))

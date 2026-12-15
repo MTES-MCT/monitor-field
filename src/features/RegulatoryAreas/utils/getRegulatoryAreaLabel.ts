@@ -9,7 +9,7 @@ export function getRegulatoryAreaLabel(
 ): string {
   if (mode === 'MONITORFISH') {
     const { zone } = area as FishRegulatoryAreaSummary
-    return zone ?? `Nom inconnu'`
+    return zone ?? 'Nom inconnu'
   }
   const { polyName, resume } = area as EnvRegulatoryAreaSummary
   return polyName ?? resume ?? 'Nom inconnu'

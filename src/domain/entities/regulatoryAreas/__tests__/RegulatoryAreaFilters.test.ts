@@ -1,23 +1,29 @@
-import { matchesSearchQuery } from '../RegulatoryAreaFilters'
+import { getSearchQuery, withSearchQuery, type RegulatoryAreaFilters } from '../RegulatoryAreaFilters'
 
-describe('matchesSearchQuery', () => {
-  it('returns true when search query is empty', () => {
-    expect(matchesSearchQuery(['field1', 'field2'], '')).toBe(true)
+const FILTERS: RegulatoryAreaFilters = {
+  recentlyAddedOrModified: false,
+  searchQuery: { env: ' zmel ', fish: 'csj' },
+  themes: []
+}
+
+describe('getSearchQuery', () => {
+  it('returns the trimmed query of the dataset', () => {
+    expect(getSearchQuery(FILTERS, 'env')).toBe('zmel')
+    expect(getSearchQuery(FILTERS, 'fish')).toBe('csj')
   })
 
-  it('returns true when all words in the search query are present in the searchable fields', () => {
-    expect(matchesSearchQuery(['APB - Ilôts du Golfe'], 'APB ilots du golfe')).toBe(true)
+  it('returns undefined for a blank query', () => {
+    expect(getSearchQuery(withSearchQuery(FILTERS, 'env', '  '), 'env')).toBeUndefined()
+    expect(getSearchQuery(withSearchQuery(FILTERS, 'fish', undefined), 'fish')).toBeUndefined()
+  })
+})
+
+describe('withSearchQuery', () => {
+  it('replaces the query of the dataset only, trimmed', () => {
+    expect(withSearchQuery(FILTERS, 'fish', ' amp ').searchQuery).toEqual({ env: ' zmel ', fish: 'amp' })
   })
 
-  it('returns true when not all words in the search query are present in the searchable fields', () => {
-    expect(matchesSearchQuery(['APB - Ilôts du Golfe', 'ZMEL', 'zone'], 'ilots golfe')).toBe(true)
-  })
-
-  it('returns true when words in the search query are present in the searchable fields with special characters', () => {
-    expect(matchesSearchQuery(['APB - Ilôts du Golfe', 'ZMEL & APB', 'zone !'], 'golfe zmel')).toBe(true)
-  })
-
-  it('returns false when any word in the search query is not present in the searchable fields', () => {
-    expect(matchesSearchQuery(['ZMEL', 'Zone du sud de la cale'], 'apb')).toBe(false)
+  it('removes a blank query', () => {
+    expect(withSearchQuery(FILTERS, 'env', '   ').searchQuery).toEqual({ env: undefined, fish: 'csj' })
   })
 })

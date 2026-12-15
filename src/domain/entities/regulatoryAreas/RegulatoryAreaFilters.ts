@@ -1,7 +1,9 @@
 import dayjs from 'dayjs'
 import { normalizeText } from '@/utils/normalizeText'
-import type { EnvRegulatoryAreaSummary, FishRegulatoryAreaSummary } from './RegulatoryAreaSummary'
+import type { EnvRegulatoryAreaSummary } from './RegulatoryAreaSummary'
 import type { AppMode } from '@config/appModes'
+import type { RegulatoryAreaDataset } from './RegulatoryAreaDataset'
+import { parseEnvThemes } from './envThemes'
 
 const RECENTLY_ADDED_OR_MODIFIED_IN_DAYS = 30
 
@@ -10,45 +12,31 @@ type ThemesFilters = {
   subThemes: string[]
 }
 export type RegulatoryAreaFilters = {
-  searchQueryEnv: string | undefined
-  searchQueryFish: string | undefined
+  /** Each dataset keeps its own query, so that switching mode keeps both searches. */
+  searchQuery: Record<RegulatoryAreaDataset, string | undefined>
   recentlyAddedOrModified: boolean
   themes: ThemesFilters[]
 }
 
 export function hasActiveRegulatoryAreaFilters(filters: RegulatoryAreaFilters, mode: AppMode): boolean {
   if (mode === 'MONITORFISH') {
-    return !!filters.searchQueryFish?.trim()
+    return !!getSearchQuery(filters, 'fish')
   }
 
-  return !!filters.searchQueryEnv?.trim() || filters.recentlyAddedOrModified || filters.themes.length > 0
+  return !!getSearchQuery(filters, 'env') || filters.recentlyAddedOrModified || filters.themes.length > 0
 }
 
-export function matchesSearchQuery(
-  searchableFields: (string | null | undefined)[],
+export function getSearchQuery(filters: RegulatoryAreaFilters, dataset: RegulatoryAreaDataset): string | undefined {
+  return filters.searchQuery[dataset]?.trim() || undefined
+}
+
+/** The filters with the query of the given dataset replaced: a blank query removes it. */
+export function withSearchQuery(
+  filters: RegulatoryAreaFilters,
+  dataset: RegulatoryAreaDataset,
   searchQuery: string | undefined
-): boolean {
-  const words = toSearchWords(searchQuery)
-
-  if (words.length === 0) {
-    return true
-  }
-
-  const searchableText = toSearchWords(searchableFields.filter(Boolean).join(' ')).join(' ')
-
-  return words.every(word => searchableText.includes(word))
-}
-
-// Normalizes case/accents and replaces special characters by spaces, then splits into words
-function toSearchWords(value: string | undefined): string[] {
-  if (!value) {
-    return []
-  }
-
-  return normalizeText(value)
-    .replace(/[^a-z0-9]+/g, ' ')
-    .split(' ')
-    .filter(Boolean)
+): RegulatoryAreaFilters {
+  return { ...filters, searchQuery: { ...filters.searchQuery, [dataset]: searchQuery?.trim() || undefined } }
 }
 
 function matchesThemesAndSubThemes(area: EnvRegulatoryAreaSummary, themesFilter: ThemesFilters[]): boolean {
@@ -56,56 +44,17 @@ function matchesThemesAndSubThemes(area: EnvRegulatoryAreaSummary, themesFilter:
     return true
   }
 
-  if (!area.themes) {
-    return false
-  }
+  const areaSubThemes = new Set(Object.values(parseEnvThemes(area.themes)).flat().map(normalizeText))
 
-  const parsedThemes = area.themes ? Object.entries(JSON.parse(area.themes)) : []
-  const subThemes = parsedThemes
-    ?.flatMap(([_, subTheme]) => subTheme)
-    .map(subTheme => normalizeText(subTheme as string))
-
-  const flattenSubThemesFilters = themesFilter.flatMap(theme => [
-    ...theme.subThemes.map(subTheme => normalizeText(subTheme))
-  ])
-
-  return flattenSubThemesFilters.some(themeOrSubTheme => {
-    return subThemes.includes(themeOrSubTheme)
-  })
+  return themesFilter.some(theme => theme.subThemes.some(subTheme => areaSubThemes.has(normalizeText(subTheme))))
 }
 
-export function matchesFishRegulatoryAreaFilters(
-  area: FishRegulatoryAreaSummary,
-  filters: RegulatoryAreaFilters
-): boolean {
-  return matchesSearchQuery(
-    [
-      area.zone,
-      area.theme,
-      area.type,
-      String(area.regulation.fishingPeriod),
-      String(area.regulation.gearRegulation),
-      String(area.regulation.generalRemarks),
-      String(area.regulation.regulatoryReferences),
-      String(area.regulation.speciesRegulation)
-    ],
-    filters.searchQueryFish
-  )
-}
-
+/** The Env filters other than the search query, which is run by the search index. */
 export function matchesEnvRegulatoryAreaFilters(
   area: EnvRegulatoryAreaSummary,
   filters: RegulatoryAreaFilters,
   now: Date
 ): boolean {
-  if (
-    !matchesSearchQuery(
-      [area.layerName, area.location, area.refReg, area.resume, area.polyName],
-      filters.searchQueryEnv
-    )
-  ) {
-    return false
-  }
   if (!matchesThemesAndSubThemes(area, filters.themes)) {
     return false
   }

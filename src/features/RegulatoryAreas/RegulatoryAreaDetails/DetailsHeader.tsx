@@ -8,14 +8,14 @@ export function DetailsHeader({
   color,
   numberOfLines,
   onDismiss,
-  searchQuery,
+  matchedTerms,
   subtitle,
   title
 }: {
   color: string
   numberOfLines?: number
   onDismiss: () => void
-  searchQuery?: string
+  matchedTerms?: string[]
   subtitle: string
   title: string
 }) {
@@ -24,7 +24,7 @@ export function DetailsHeader({
   return (
     <View style={styles.titleWrapper}>
       <View style={{ flex: 1 }}>
-        <HighlightedText type="small" style={styles.titleText} searchQuery={searchQuery}>
+        <HighlightedText type="small" style={styles.titleText} matchedTerms={matchedTerms}>
           {subtitle}
         </HighlightedText>
         <View style={styles.title}>
@@ -33,7 +33,7 @@ export function DetailsHeader({
             type="default"
             style={styles.titleText}
             numberOfLines={numberOfLines}
-            searchQuery={searchQuery}
+            matchedTerms={matchedTerms}
           >
             {title}
           </HighlightedText>

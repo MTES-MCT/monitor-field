@@ -11,6 +11,7 @@ import { StyleSheet } from 'react-native'
 import { useRegulatoryAreasList } from '../hooks/useRegulatoryAreasList'
 import { animationConfigs } from '../RegulatoryAreaDetails'
 import { useBackHandler } from '@hooks/useBackHandler'
+import { useRegulatoryAreaSearchQuery } from '@features/RegulatoryAreas/hooks/useRegulatoryAreaSearchQuery'
 
 const ORIGIN = 'CLICKED_FEATURES_LIST_MODAL'
 
@@ -24,15 +25,11 @@ export const SelectedRegulatoryAreas = ({
   const snapPoints = useMemo(() => ['25%', '66%'], [])
   const modalRef = useRef<BottomSheet>(null)
 
-  const { config, activeModal, setActiveModal } = useAppContext()
-  const { setClickedFeaturesList, setIsolatedRegulatoryAreaId, filters } = useRegulatoryAreasContext()
+  const { activeModal, setActiveModal } = useAppContext()
+  const { setClickedFeaturesList, setIsolatedRegulatoryAreaId } = useRegulatoryAreasContext()
   const { setClickedCoordinate } = useCameraContext()
 
-  const searchQuery = useMemo(() => {
-    return config.mode === 'MONITORENV'
-      ? (filters.searchQueryEnv?.trim() ?? undefined)
-      : (filters.searchQueryFish?.trim() ?? undefined)
-  }, [config.mode, filters.searchQueryEnv, filters.searchQueryFish])
+  const { searchQuery } = useRegulatoryAreaSearchQuery()
 
   const onClose = useCallback(() => {
     setClickedFeaturesList(undefined)

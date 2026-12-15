@@ -1,12 +1,12 @@
 import type { BoundingBox } from '@/types/mapTypes'
 
 import type { RegulatoryAreaFilters } from '@domain/entities/regulatoryAreas/RegulatoryAreaFilters'
-import type { RegulatoryAreaSummary } from '@domain/entities/regulatoryAreas/RegulatoryAreaSummary'
+import type { FoundRegulatoryArea } from '@domain/entities/regulatoryAreas/search/RegulatoryAreaSearchIndex'
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import type { ModalType } from './AppContext'
 import { useDelayedLoading } from '@hooks/useDelayedLoading'
 
-export type RegulatoryAreaListItem = RegulatoryAreaSummary
+export type RegulatoryAreaListItem = FoundRegulatoryArea
 
 export type Filters = RegulatoryAreaFilters
 
@@ -45,8 +45,7 @@ export function RegulatoryAreasProvider({ children }: { children: React.ReactNod
   const showLoader = useDelayedLoading(isLoading, 1500)
   const [filters, setFilters] = useState<Filters>({
     recentlyAddedOrModified: false,
-    searchQueryEnv: undefined,
-    searchQueryFish: undefined,
+    searchQuery: { env: undefined, fish: undefined },
     themes: []
   })
 

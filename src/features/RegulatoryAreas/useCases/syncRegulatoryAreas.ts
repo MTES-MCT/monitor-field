@@ -17,6 +17,7 @@ export async function syncRegulatoryAreas(
   activateKeepAwakeAsync('SYNC_REGULATORY_AREAS')
   const dependencies = await getRegulatoryAreasDependencies()
   const result = await runSyncRegulatoryAreas(dependencies, seaFronts, options)
+  dependencies.regulatoryAreaSearchIndex.invalidate(result.changedDatasets)
 
   for (const { dataset, error } of result.failures) {
     logSentryError(error, `Unable to sync ${dataset} regulatory areas`)

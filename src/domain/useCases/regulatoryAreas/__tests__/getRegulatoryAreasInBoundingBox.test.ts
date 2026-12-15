@@ -1,3 +1,4 @@
+import { createMiniSearchRegulatoryAreaSearchIndex } from '@infrastructure/search/MiniSearchRegulatoryAreaSearchIndex'
 import { getRegulatoryAreasInBoundingBox } from '../getRegulatoryAreasInBoundingBox'
 import {
   buildEnvAreaSummary,
@@ -9,8 +10,7 @@ import {
 const NOW = new Date('2026-09-16T10:00:00Z')
 const NO_FILTERS = {
   recentlyAddedOrModified: false,
-  searchQueryEnv: undefined,
-  searchQueryFish: undefined,
+  searchQuery: { env: undefined, fish: undefined },
   themes: []
 }
 const VIEWPORT = { maxLat: 50, maxLon: 0, minLat: 47, minLon: -5 }
@@ -19,10 +19,17 @@ const SMALL = { maxLat: 48.1, maxLon: -3.9, minLat: 48, minLon: -4 }
 const ELSEWHERE = { maxLat: 44, maxLon: 8, minLat: 43, minLon: 7 }
 
 function setup({ env = [buildEnvAreaSummary(1)], fish = [buildFishAreaSummary(1)] } = {}) {
+  const envRegulatoryAreaSummaryRepository = createInMemoryEnvSummaryRepository(env)
+  const fishRegulatoryAreaSummaryRepository = createInMemoryFishSummaryRepository(fish)
+
   return {
-    envRegulatoryAreaSummaryRepository: createInMemoryEnvSummaryRepository(env),
-    fishRegulatoryAreaSummaryRepository: createInMemoryFishSummaryRepository(fish),
-    now: () => NOW
+    envRegulatoryAreaSummaryRepository,
+    fishRegulatoryAreaSummaryRepository,
+    now: () => NOW,
+    regulatoryAreaSearchIndex: createMiniSearchRegulatoryAreaSearchIndex({
+      envRegulatoryAreaSummaryRepository,
+      fishRegulatoryAreaSummaryRepository
+    })
   }
 }
 
@@ -54,10 +61,27 @@ describe('getRegulatoryAreasInBoundingBox', () => {
 
     const areas = await getRegulatoryAreasInBoundingBox(dependencies, 'fish', VIEWPORT, {
       ...NO_FILTERS,
-      searchQueryFish: 'SÉINE'
+      searchQuery: { env: undefined, fish: 'SÉINE' }
     })
 
     expect(areas.map(area => area.id)).toEqual([1])
+  })
+
+  it('returns the best search matches first', async () => {
+    const dependencies = setup({
+      fish: [
+        buildFishAreaSummary(1, { regulation: { ...buildFishAreaSummary(1).regulation, generalRemarks: 'Maërl' } }),
+        buildFishAreaSummary(2, { zone: 'Banc de Maërl' }),
+        buildFishAreaSummary(3, { zone: 'Iroise' })
+      ]
+    })
+
+    const areas = await getRegulatoryAreasInBoundingBox(dependencies, 'fish', VIEWPORT, {
+      ...NO_FILTERS,
+      searchQuery: { env: undefined, fish: 'maerl' }
+    })
+
+    expect(areas.map(area => area.id)).toEqual([2, 1])
   })
 
   it('keeps only env areas edited in the last 30 days when asked to', async () => {

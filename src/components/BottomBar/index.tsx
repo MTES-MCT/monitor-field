@@ -8,7 +8,7 @@ import { ThemedText } from '../Elements/Text'
 import { EnvFilters } from '@features/RegulatoryAreas/FilteredRegulatoryAreas/EnvFilters'
 import { useGlobalStyle } from '@globalStyle'
 import { LoaderIcon } from '@components/LoaderIcon'
-import { useMemo } from 'react'
+import { useRegulatoryAreaSearchQuery } from '@features/RegulatoryAreas/hooks/useRegulatoryAreaSearchQuery'
 
 type BottomBarProps = {
   searchByQuery: () => void
@@ -19,14 +19,10 @@ export function BottomBar({ searchByQuery }: BottomBarProps) {
   const globalStyle = useGlobalStyle()
   const theme = useTheme()
 
-  const { isLoading, totalCount, filters, areRegulatoryAreasLayerVisible, setAreRegulatoryAreasLayerVisible } =
+  const { isLoading, totalCount, areRegulatoryAreasLayerVisible, setAreRegulatoryAreasLayerVisible } =
     useRegulatoryAreasContext()
 
-  const searchQuery = useMemo(() => {
-    return config.mode === 'MONITORENV'
-      ? (filters.searchQueryEnv?.trim() ?? undefined)
-      : (filters.searchQueryFish?.trim() ?? undefined)
-  }, [config.mode, filters.searchQueryEnv, filters.searchQueryFish])
+  const { searchQuery } = useRegulatoryAreaSearchQuery()
 
   const handleLayers = () => {
     setAreRegulatoryAreasLayerVisible(!areRegulatoryAreasLayerVisible)

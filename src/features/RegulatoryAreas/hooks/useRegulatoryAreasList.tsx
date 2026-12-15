@@ -2,10 +2,12 @@ import { useAppContext, type ModalType } from '@contexts/AppContext'
 import { useCameraContext } from '@contexts/CameraContext'
 import { useRegulatoryAreasContext, type RegulatoryAreaListItem } from '@contexts/RegulatoryAreasContext'
 import { useTheme } from '@hooks/use-theme'
+import { useRegulatoryAreaSearchQuery } from './useRegulatoryAreaSearchQuery'
 import { useCallback, useMemo, useState } from 'react'
 import { usePathname, useRouter } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { ThemedText } from '@components/Elements/Text'
+import { HighlightedText } from '@components/Elements/HighlightedText'
 import { getRegulatoryAreaLabel } from '@features/RegulatoryAreas/utils/getRegulatoryAreaLabel'
 import { getRegulatoryAreasByGroup } from '@features/RegulatoryAreas/utils/getRegulatoryAreasByGroup'
 import { Image } from 'expo-image'
@@ -19,6 +21,7 @@ type GroupRow = {
   type: 'group'
   group: string
   areas: RegulatoryAreaListItem[]
+  matchedTerms: string[]
 }
 
 type AreaRow = {
@@ -47,12 +50,12 @@ export function useRegulatoryAreasList({
     isLoading,
     clickedFeaturesList,
     regulatoryAreas,
-    filters: { searchQueryEnv, searchQueryFish },
     setIsolatedRegulatoryAreaId,
     setSelectedRegulatoryArea,
     isolatedRegulatoryAreaId
   } = useRegulatoryAreasContext()
   const { config, setActiveModal } = useAppContext()
+  const { searchQuery } = useRegulatoryAreaSearchQuery()
   const { zoomOnRegulatoryArea } = useCameraContext()
   const { trackEvent } = useMatomo()
 
@@ -67,21 +70,24 @@ export function useRegulatoryAreasList({
     [isClickedFeatureList, clickedFeaturesList, regulatoryAreas]
   )
 
-  const searchQuery = useMemo(() => {
-    return config.mode === 'MONITORENV' ? (searchQueryEnv?.trim() ?? undefined) : (searchQueryFish?.trim() ?? undefined)
-  }, [config.mode, searchQueryEnv, searchQueryFish])
-
   const areResultsVisible = useMemo(() => {
     return shouldShowResults || searchQuery?.trim() !== undefined
   }, [searchQuery, shouldShowResults])
 
-  const groupedRegulatoryAreas = useMemo(
-    () =>
-      Object.entries(getRegulatoryAreasByGroup(sourceRegulatoryAreas, config.mode)).sort(([groupA], [groupB]) =>
-        groupA.localeCompare(groupB)
-      ),
-    [sourceRegulatoryAreas, config.mode]
-  )
+  // Search results come best first: the group of the best match is shown first, else alphabetically
+  const isSortedByRelevance = !!searchQuery && !isClickedFeatureList
+  const groupedRegulatoryAreas = useMemo(() => {
+    const groups = Object.entries(getRegulatoryAreasByGroup(sourceRegulatoryAreas, config.mode))
+    if (!isSortedByRelevance) {
+      return groups.sort(([groupA], [groupB]) => groupA.localeCompare(groupB))
+    }
+
+    const rankById = new Map(sourceRegulatoryAreas.map((area, rank) => [area.id, rank]))
+    const getBestRank = (areas: RegulatoryAreaListItem[]) =>
+      Math.min(...areas.map(area => rankById.get(area.id) ?? Infinity))
+
+    return groups.sort(([, areasA], [, areasB]) => getBestRank(areasA) - getBestRank(areasB))
+  }, [sourceRegulatoryAreas, config.mode, isSortedByRelevance])
   const [expandedGroup, setExpandedGroup] = useState<string | undefined>(undefined)
 
   const selectRegulatoryArea = useCallback(
@@ -159,7 +165,8 @@ export function useRegulatoryAreasList({
 
   const flattenedRows = useMemo<RegulatoryRow[]>(() => {
     return groupedRegulatoryAreas.flatMap(([group, areas]) => {
-      const rows: RegulatoryRow[] = [{ areas, group, type: 'group' }]
+      const matchedTerms = areas.flatMap(area => area.matchedTerms ?? [])
+      const rows: RegulatoryRow[] = [{ areas, group, matchedTerms, type: 'group' }]
 
       if (expandedGroup === group) {
         rows.push(
@@ -185,13 +192,14 @@ export function useRegulatoryAreasList({
             style={[styles.groupButton, !isGroupExpanded && styles.border]}
             onPress={() => clickOnGroup(item.group)}
           >
-            <ThemedText
+            <HighlightedText
               type="defaultBold"
               style={{ flex: 1, flexWrap: 'wrap' }}
               numberOfLines={!isGroupExpanded ? 1 : undefined}
+              matchedTerms={item.matchedTerms}
             >
               {item.group}
-            </ThemedText>
+            </HighlightedText>
             <ThemedText
               type="defaultBold"
               themeColor="slateGray"
@@ -213,9 +221,14 @@ export function useRegulatoryAreasList({
                 borderColor: theme.lightGray
               }}
             />
-            <ThemedText type="default" style={{ flexShrink: 1 }} numberOfLines={3}>
+            <HighlightedText
+              type="default"
+              style={{ flexShrink: 1 }}
+              numberOfLines={3}
+              matchedTerms={item.area.matchedTerms}
+            >
               {getRegulatoryAreaLabel(item.area, config.mode)}
-            </ThemedText>
+            </HighlightedText>
           </Pressable>
           {isClickedFeatureList && (
             <Pressable onPress={() => isolateRegulatoryArea(item.area)} style={styles.isolatedButton}>
